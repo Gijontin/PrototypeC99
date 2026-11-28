@@ -20,6 +20,7 @@ typedef struct {
     bool canMove;
     bool isGrounded;           //gravity related to check if on floor or up in air for some logic shid...
     bool wantsToJump;
+    bool isProjectile;
 } movement_Component;
 
 #endif

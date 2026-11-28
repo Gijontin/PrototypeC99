@@ -18,6 +18,7 @@ int main(void){
     world_Init(&world);
     player_Init(&world, &player, world_TileInputToPosition(MAX_COLS * 0.5, MAX_ROWS * 0.5));
 
+    float spawnTimer = 5.0f;
     world_CubeWallFloorSpawner(&world);
 
     while (!WindowShouldClose()){
@@ -27,15 +28,22 @@ int main(void){
         }
     //Delta Time calc, normalized even further to Pixels Per Second
         float deltaTime = GetFrameTime() * 60.0f; 
-    
+        
     //Updaters
+        spawnTimer += GetFrameTime();
+        if (spawnTimer >= 5.0f) {
+            spawnTimer -= 5.0f;
+            entity_createBIGCHEESE(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
+        }
+        
         cursor_Update(&cursorPosition);
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             entity_createBIGCHEESE(&world, world_SnapPosToTile(cursorPosition));
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-            entity_createWall(&world, world_SnapPosToTile(cursorPosition));
+            //entity_createWall(&world, world_SnapPosToTile(cursorPosition));
+            entity_createDaBomb(&world, world_SnapPosToTile(cursorPosition));
         }
 
         inputSystem_Update(&world);
@@ -46,12 +54,13 @@ int main(void){
         BeginDrawing();
 
             ClearBackground(BEIGE);
+
         //Main Renderer
             renderSystem_Draw(&world);
 
         //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
             cursor_Debug();
-            world_Debug(&world, true, debugIsOn);
+            world_Debug(&world, debugIsOn);
             debug_displayFPS();
             debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
             debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
@@ -80,7 +89,7 @@ void debug_displayPlayerPosition(const World *world, Entity player, Vector2 posi
     DrawText(text, position.x, position.y, fontsize, BLACK);
 }
 void debug_displayHighestEntityID(const World *world, Vector2 position, int fontsize) {
-    const char *text = TextFormat("Highest Entity ID: %d", world->entityCount);
+    const char *text = TextFormat("Highest Entity ID: %d", world->entityHighWaterCount);
     int textWidth = MeasureText(text, fontsize);
 
     DrawText(text, position.x, position.y, fontsize, BLACK);

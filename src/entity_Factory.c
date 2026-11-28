@@ -32,6 +32,46 @@ void entity_createEnemy(World *world, Vector2 position) {
 
 }
 
+void entity_createDaBomb(World *world, Vector2 position) {
+    Entity bomb = world_CreateEntity(world);
+        world->transforms[bomb] = (transform_Component) {
+            .position = position,
+            .size = {TILESIZE, TILESIZE},
+            .rotation = 0.0f
+        };
+        world->movements[bomb] = (movement_Component) {
+            .direction = {0, 0},
+            .velocity = {0, 0},
+            .speed = 6.0f,
+            .speedMultiplier = 1.0f,
+            .canMove = true,
+            .isProjectile = true,
+        };
+
+    //Logic almost work, except the angles become static...
+        world->movements[bomb].direction.x = (position.x < (SCREENWIDTH * 0.5f)) ? 1.0f : -1.0f;
+        world->movements[bomb].direction.y = (position.y < (SCREENHEIGHT * 0.5f)) ? 1.0f : -1.0f;
+
+        world->colliders[bomb] = (collider_Component) {
+            .collisionBox = (Rectangle){
+                    world->transforms[bomb].position.x,
+                    world->transforms[bomb].position.y,
+                    world->transforms[bomb].size.x,
+                    world->transforms[bomb].size.y,
+                },
+            .isImmovable = false,
+            .isTrigger = true,
+            };
+        world->renders[bomb] = (render_Component) {
+            .color = BLACK,
+            .isVisible = true,
+            .type = RND_REC,
+            .texture = NULL,
+            .zIndex = 0,
+            };
+        world->masks[bomb] = 
+            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_MOVEMENT;
+}
 void entity_createBIGCHEESE(World *world, Vector2 position) {
     Entity cheese = world_CreateEntity(world);
         world->transforms[cheese] = (transform_Component) {

@@ -4,7 +4,7 @@ void renderSystem_Draw(const World *world) {
     
     uint32_t required = COMP_TRANSFORM | COMP_RENDER;
 
-    for (uint32_t i = 0; i < world->entityCount; i++) {
+    for (uint32_t i = 0; i < world->entityHighWaterCount; i++) {
         if ((world->masks[i] & required) != required) {continue;}
         if (!world->renders[i].isVisible) {continue;}
 

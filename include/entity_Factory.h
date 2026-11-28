@@ -7,6 +7,7 @@
 
 void entity_createWall(World *world, Vector2 position);
 void entity_createEnemy(World *world, Vector2 position);
+void entity_createDaBomb(World *world, Vector2 position);
 void entity_createBIGCHEESE(World *world, Vector2 position);
 
 #endif

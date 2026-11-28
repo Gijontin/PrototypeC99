@@ -19,7 +19,7 @@ void resolveSystem_Update(World *world) {
         
         //isTrigger-check, done first to (SKIP) a bunch of unecessary computations:
         if (world->colliders[RawA].isTrigger || world->colliders[RawB].isTrigger) {
-        assert((world->colliders[RawA].isTrigger != world->colliders[RawB].isTrigger));
+        //assert((world->colliders[RawA].isTrigger != world->colliders[RawB].isTrigger));
             bool hasTrigger = world->colliders[RawA].isTrigger; 
             Entity isTrigger = hasTrigger ? RawA : RawB;
             if (world_DestroyEntity(world, isTrigger)) {

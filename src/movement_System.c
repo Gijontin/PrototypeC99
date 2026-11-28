@@ -4,9 +4,9 @@ void movementSystem_Update(World *world, float dt) {
     
     uint32_t required = COMP_MOVEMENT | COMP_TRANSFORM;
 
-    for (uint32_t i = 0; i < world->entityCount; i++) {
+    for (uint32_t i = 0; i < world->entityHighWaterCount; i++) {
         if ((world->masks[i] & required) != required) {continue;}
-        if (!world->movements[i].canMove) {continue;} 
+        if (!world->movements[i].canMove) {continue;}
 
     // X
         world->movements[i].velocity.x = world->movements[i].direction.x * (world->movements[i].speed * world->movements[i].speedMultiplier);

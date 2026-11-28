@@ -25,18 +25,18 @@ Entity world_CreateEntity(World *world) {
     //Purpose: increments the entityCount to keep track on the amount of entities created and avoid going over MAX_ENTITIES...
 
     //Scan for empty entityCount slot before assigning one from the "end" of the counter and incrementing...
-    for (uint32_t i = 0; i < world->entityCount; i++) {
+    for (uint32_t i = 0; i < world->entityHighWaterCount; i++) {
         if (world->masks[i] == COMP_NONE) {
             return i;
         }
     }
 
     //After the scan for empty slots falls through we check if we've actually reached max limit...
-    if (world->entityCount >= MAX_ENTITIES) {printf("Entity limit reached.\nShit's cooked, dawg!"); return MAX_ENTITIES;}
+    if (world->entityHighWaterCount >= MAX_ENTITIES) {printf("Entity limit reached.\nShit's cooked, dawg!"); return MAX_ENTITIES;}
     
     //Should be safe to execute this part, if both the safety check AND the scan falls through...
-    uint32_t entityID = world->entityCount;
-    world->entityCount += 1;
+    uint32_t entityID = world->entityHighWaterCount;
+    world->entityHighWaterCount += 1;
     return entityID;
 
     /* Look into generational 16bit x 16bit IDs to solve future "dangling IDs" problems */
@@ -53,9 +53,7 @@ bool world_DestroyEntity(World *world, Entity id) {
 
 void world_CubeWallFloorSpawner(World *world) {
 
-    int fillWidthWithCubes = SCREENWIDTH / tile64;
-
-    for (uint32_t i = 0; i < fillWidthWithCubes; i++) {
+    for (int i = 0; i < (SCREENWIDTH / tile64); i++) {
 
         uint32_t entity = world_CreateEntity(world);
 
@@ -85,39 +83,49 @@ void world_CubeWallFloorSpawner(World *world) {
             };
         world->masks[entity] = 
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER;
-    }
 
+        uint32_t entityTop = world_CreateEntity(world);
+
+        if (entityTop >= MAX_ENTITIES) {break;}
+
+        world->transforms[entityTop] = (transform_Component) {
+            .position = {0 + (i * tile64), SCREENHEIGHT},
+            .size = {tile64, tile64},
+            .rotation = 0.0f
+        };
+        world->colliders[entityTop] = (collider_Component) {
+            .collisionBox = (Rectangle){
+                    world->transforms[entityTop].position.x,
+                    world->transforms[entityTop].position.y,
+                    world->transforms[entityTop].size.x,
+                    world->transforms[entityTop].size.y,
+                },
+            .isImmovable = true,
+            .isTrigger = false,
+            };
+        world->renders[entityTop] = (render_Component) {
+            .color = RED,
+            .isVisible = true,
+            .type = RND_REC,
+            .texture = NULL,
+            .zIndex = 0,
+            };
+        world->masks[entityTop] = 
+            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER;
+    }
 }
 
-void world_Debug(const World *world, bool beEfficient, bool show) {
+void world_Debug(const World *world, bool show) {
 
     if (show){
-        switch (beEfficient) {
-            case true: {
-            //TWO SEPARATE LOOPS (PROBABLY ABOUT AS EFFICIENT IT GETS BRUV)
-                for (int row = 0; row < MAX_ROWS; row++) {
-                    DrawLine(0, (row + 1) * TILESIZE, SCREENWIDTH, (row + 1) * TILESIZE, BLACK);
-                }
-                for (int col = 0; col < MAX_COLS; col++) {
-                    DrawLine(col * TILESIZE, 0, col * TILESIZE, SCREENHEIGHT, BLACK);
-                }
-            }
-            break;
-            case false: {
-            //NESTED FOR CUBES (INEFFICIENT AF BRUV)
-                for (int row = 0; row < MAX_ROWS; row++) {
-                    for (int col = 0; col < MAX_COLS; col++) {
-                        DrawRectangleLines(col * TILESIZE, (row + 1) * TILESIZE, TILESIZE, -TILESIZE, BLACK);
-                    }
-                }
-            }
-            break;
-
-            default: 
-                break;
+    //TWO SEPARATE LOOPS (PROBABLY ABOUT AS EFFICIENT IT GETS BRUV)
+        for (int row = 0; row < MAX_ROWS; row++) {
+            DrawLine(0, (row + 1) * TILESIZE, SCREENWIDTH, (row + 1) * TILESIZE, BLACK);
         }
-
-        //World usage lögic
+        for (int col = 0; col < MAX_COLS; col++) {
+            DrawLine(col * TILESIZE, 0, col * TILESIZE, SCREENHEIGHT, BLACK);
+        }
+    //World usage lögic
         int maxWorldLoop = (sizeof(world->worldGrid) /  sizeof(world->worldGrid[0]));
         int textSize = 10;
         for (int i = 0; i < maxWorldLoop; i++) {
@@ -131,5 +139,12 @@ void world_Debug(const World *world, bool beEfficient, bool show) {
             //DrawRectangleLines(cell.x * TILESIZE, ((cell.y + 1) * TILESIZE) - TILESIZE, TILESIZE, TILESIZE, BLACK);
         }
     }
-
+/*     
+    //NESTED FOR CUBES (INEFFICIENT AF BRUV)
+        for (int row = 0; row < MAX_ROWS; row++) {
+            for (int col = 0; col < MAX_COLS; col++) {
+                DrawRectangleLines(col * TILESIZE, (row + 1) * TILESIZE, TILESIZE, -TILESIZE, BLACK);
+            }
+        }
+ */
 }

@@ -30,7 +30,8 @@ typedef enum {
     COMP_MOVEMENT = 1 << 1,
     COMP_RENDER = 1 << 2,
     COMP_PLAYER_INPUT = 1 << 3,
-    COMP_COLLIDER = 1 << 4
+    COMP_COLLIDER = 1 << 4,
+    COMP_TRIGGEREFFECT = 1 << 5,
 } componentMask;
 
 typedef struct {
@@ -46,7 +47,7 @@ typedef struct {
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...
     uint32_t masks[MAX_ENTITIES];
-    uint32_t entityCount;
+    uint32_t entityHighWaterCount;
     uint32_t collisionPairBuffer;
 } World;
 
@@ -64,7 +65,7 @@ void world_Init(World *world);
 Entity world_CreateEntity(World *world);
 bool world_DestroyEntity(World *world, Entity id);
 void world_CubeWallFloorSpawner(World *world);
-void world_Debug(const World *world, bool beEfficient, bool show);
+void world_Debug(const World *world, bool show);
 
 //static skapar en tillgänglig kopia för alla som använder headern och inline gör nått skit så att matten används och körs direkt ifrån headern eller nått
 //ska vara effektivare när det är små kalkulationer som görs...

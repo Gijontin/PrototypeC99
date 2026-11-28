@@ -10,16 +10,16 @@ bool checkCollisionBetweenRecs(Rectangle a, Rectangle b) {
 
 void collisionSystem_Update(World *world) {
 
-    if (world->entityCount < 1) {return;}
+    if (world->entityHighWaterCount < 1) {return;}
     world->collisionPairBuffer = 0;
     uint32_t required = COMP_COLLIDER | COMP_TRANSFORM;
 
     //undvik att jämföra (i == j) och (0  vs 1 OCH SEDAN 1 vs 0) - sparar mycket compute om dessa "logikfel" undviks
-    for (uint32_t i = 0; i < world->entityCount; i++) {
+    for (uint32_t i = 0; i < world->entityHighWaterCount; i++) {
 
         if ((world->masks[i] & required) != required) {continue;}
 
-        for (uint32_t j = i + 1; j < world->entityCount; j++) {
+        for (uint32_t j = i + 1; j < world->entityHighWaterCount; j++) {
 
             if ((world->masks[j] & required) != required) {continue;}
             if (world->colliders[i].isImmovable && world->colliders[j].isImmovable) {continue;}
