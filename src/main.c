@@ -9,6 +9,7 @@ int main(void){
     //1280x720, kinda baseline 720p resolution, but can easily scale to 1080, 1440, and 4K by multiplying with 1.5x, 2x, or 3x (respectively)
     InitWindow(SCREENWIDTH, SCREENHEIGHT, "PrototypeC99");
     SetTargetFPS(60);
+    SetRandomSeed((unsigned int)time(NULL)); //needs to be AFTER InitWindow
 
     audio_Init();
 

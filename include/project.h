@@ -9,6 +9,7 @@
 
 // Standard Lib. headers
 #include <stdio.h>
+#include <time.h>
 
 // 3rd Party Standard Lib. headers
 #include "raylib.h"

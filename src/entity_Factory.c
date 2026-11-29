@@ -43,15 +43,25 @@ void entity_createDaBomb(World *world, Vector2 position) {
         world->movements[bomb] = (movement_Component) {
             .direction = {0, 0},
             .velocity = {0, 0},
+            .angle = {0, 0}, //with the formula for projectiles i movement_System behöver bara .y randomize:as mellan 0.0f till 1.0f för att få fi
             .speed = 6.0f,
             .speedMultiplier = 1.0f,
             .canMove = true,
             .isProjectile = true,
         };
-
     //Logic almost work, except the angles become static...
-        world->movements[bomb].direction.x = (position.x < (SCREENWIDTH * 0.5f)) ? 1.0f : -1.0f;
+        
+    //skjut bara till höger om du är inom 10% av breddområdet || skjut bara till vänster om du är över 90% av breddområdet
+    // ANNARS skjut randomly till vänster/höger
+        if (world->transforms[bomb].position.x < (float)(SCREENWIDTH * 0.1f) || world->transforms[bomb].position.x > (float)(SCREENWIDTH * 0.9f)) {
+            world->movements[bomb].direction.x = (position.x < (SCREENWIDTH * 0.5f)) ? 1.0f : -1.0f;
+        } else {
+            world->movements[bomb].direction.x = (GetRandomValue(0, 1) == 1) ? 1.0f : -1.0f;
+        }
+
         world->movements[bomb].direction.y = (position.y < (SCREENHEIGHT * 0.5f)) ? 1.0f : -1.0f;
+        world->movements[bomb].angle.x = (float)GetRandomValue(0.0f, 1000.0f) / 1000.0f;
+        world->movements[bomb].angle.y = (float)GetRandomValue(0.0f, 1000.0f) / 1000.0f;
 
         world->colliders[bomb] = (collider_Component) {
             .collisionBox = (Rectangle){

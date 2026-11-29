@@ -1,3 +1,4 @@
+#include <math.h>
 #include "movement_System.h"
 
 void movementSystem_Update(World *world, float dt) {
@@ -12,7 +13,7 @@ void movementSystem_Update(World *world, float dt) {
         world->movements[i].velocity.x = world->movements[i].direction.x * (world->movements[i].speed * world->movements[i].speedMultiplier);
     
     // Y
-    //PLATFORMER MODE (GRAVITY ON)
+        //(GRAVITY ON) PLATFORMER MODE 
         if (world->movements[i].gravity > 0.0f) {
             
             //Jump request handling
@@ -32,14 +33,47 @@ void movementSystem_Update(World *world, float dt) {
             }
             world->movements[i].wantsToJump = false;
         } 
-    //TOP-DOWN MODE (GRAVITY OFF)
+        //(GRAVITY OFF) TOP-DOWN MODE 
         else {
             world->movements[i].velocity.y = world->movements[i].direction.y * (world->movements[i].speed * world->movements[i].speedMultiplier);
         }
 
     //Update Position
-        world->transforms[i].position.x += world->movements[i].velocity.x * dt;
-        world->transforms[i].position.y += world->movements[i].velocity.y * dt;
+        if (world->masks[i] & COMP_PLAYER_INPUT) {
+        //TL;DR: if you move out of the right side of the screen you show up again on the left and vise versa etc etc... (Awful to read, ik)
+            world->transforms[i].position.x += world->movements[i].velocity.x * dt;
+            if (world->transforms[i].position.x >= SCREENWIDTH) {world->transforms[i].position.x = 0.0f;}
+            else if (world->transforms[i].position.x <= 0.0f) {world->transforms[i].position.x = SCREENWIDTH - 0.30f;}
+            world->transforms[i].position.y += world->movements[i].velocity.y * dt;
+            if (world->transforms[i].position.y >= SCREENHEIGHT) {world->transforms[i].position.y = 0.0f;}
+            else if (world->transforms[i].position.y <= 0.0f) {world->transforms[i].position.y = SCREENHEIGHT + 0.30f;}
+        } 
+        else if (world->movements[i].isProjectile) {
+            float rawX = (world->movements[i].direction.x * world->movements[i].angle.x);
+            float rawY = (world->movements[i].direction.y * world->movements[i].angle.y);
+
+            //normaliseringsvärde för hur snabbt projektilen ska flytta sig
+            float lengthsqr = (rawX * rawX) + (rawY * rawY);
+
+            if (lengthsqr > 0.00001f) { //undviker att dividera med noll, hört meme:sen men vet inte exakt vad det gör mer än att mest troligt krasha...
+                // "In math, multiplying by the inverse of a number gives the exact same result as dividing by that number"
+                // ...låtsas inte att jag förstår matten men jag vet att multiplikation tar betydligt mindre compute än division...
+                float inverseLength = 1.0f / sqrtf(lengthsqr);
+
+                world->movements[i].velocity.x = (rawX * inverseLength) * world->movements[i].speed;
+                world->movements[i].velocity.y = (rawY * inverseLength) * world->movements[i].speed;
+            } else {
+                world->movements[i].velocity.x = 0.0f;
+                world->movements[i].velocity.y = 0.0f;
+            }
+
+            world->transforms[i].position.x += world->movements[i].velocity.x * dt;
+            world->transforms[i].position.y += world->movements[i].velocity.y * dt;
+        }
+        else {
+            world->transforms[i].position.x += world->movements[i].velocity.x * dt;
+            world->transforms[i].position.y += world->movements[i].velocity.y * dt;
+        }
     
     //Update Hurtbox/Hitbox Position
         if (world->masks[i] & COMP_COLLIDER) {
@@ -49,14 +83,3 @@ void movementSystem_Update(World *world, float dt) {
 
     }
 }
-/* void movementSystem_Update(transform_Component *tc, movement_Component *mc, float dt) {
-    
-    if (!mc->canMove) {return;}
-
-    mc->velocity.x = mc->direction.x * (mc->speed * mc->speedMultiplier);
-    mc->velocity.y = mc->direction.y * (mc->speed * mc->speedMultiplier);
-
-    tc->position.x += mc->velocity.x * dt;
-    tc->position.y += mc->velocity.y * dt;
-    
-} */

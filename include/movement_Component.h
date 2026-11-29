@@ -7,6 +7,7 @@ typedef struct {
     Vector2 velocity;
     Vector2 externalVelocity;  //dash n shid
     Vector2 direction;         //input.c got da player shit for this...
+    Vector2 angle;
 
     float speed;               //entity base_line shid
     float speedMultiplier;
