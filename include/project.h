@@ -17,10 +17,11 @@
 #include "config.h"
 #include "cursor.h"
 #include "audio.h"
+#include "player.h"
 
 
 // ECS Components
-#include "player.h"
+#include "triggerEffect_Component.h"
 #include "transform_Component.h"
 #include "movement_Component.h"
 #include "render_Component.h"

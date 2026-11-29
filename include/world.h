@@ -6,6 +6,7 @@
 #include "transform_Component.h"
 #include "collider_Component.h"
 #include "movement_Component.h"
+#include "triggerEffect_Component.h"
 #include "render_Component.h"
 
 #define MAX_ENTITIES 256
@@ -39,11 +40,24 @@ typedef struct {
     Entity B;
 } collisionPair;
 
-typedef struct {
+/*
+typedef struct World {} World;
+
+    ISTÄLLET FÖR:
+
+typedef struct {} World; (anonym deklaration) 
+
+    GÖR ATT MAN KAN "forward declare" STRUCTS/VARIABLES I ANDRA HEADERS UTAN ATT BEHÖVA
+    ANVÄNDA #include "headername.h" - VILKET ÄR ETT FETT NAJS SÄTT ATT UNDVIKA ATT HÅLLA PÅ MED CIRCULAR #include LOOPS
+
+- Bästa exemplet hur det används utan #include finnes i headern: triggerEffect_Component.h
+*/
+typedef struct World {
     Vector2 worldGrid[MAX_COLS * MAX_ROWS];
     transform_Component transforms[MAX_ENTITIES];
     collider_Component colliders[MAX_ENTITIES];
     movement_Component movements[MAX_ENTITIES];
+    triggerEffect_Component triggers[MAX_ENTITIES];
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...
     uint32_t masks[MAX_ENTITIES];

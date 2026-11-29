@@ -1,4 +1,5 @@
 #include "entity_Factory.h"
+#include "audio.h"
 
 void entity_createWall(World *world, Vector2 position) {
     Entity wall = world_CreateEntity(world);
@@ -74,11 +75,13 @@ void entity_createDaBomb(World *world, Vector2 position) {
 }
 void entity_createBIGCHEESE(World *world, Vector2 position) {
     Entity cheese = world_CreateEntity(world);
+    //TRANSFORM (POSITIONS)
         world->transforms[cheese] = (transform_Component) {
             .position = position,
             .size = {TILESIZE, TILESIZE},
             .rotation = 0.0f
         };
+    //COLLISION (HIT/HURT-BOXES & bools)
         world->colliders[cheese] = (collider_Component) {
             .collisionBox = (Rectangle){
                     world->transforms[cheese].position.x,
@@ -89,6 +92,12 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
             .isImmovable = false,
             .isTrigger = true,
             };
+    //TRIGGERS (Function callbacks on trigger)
+        world->triggers[cheese] = (triggerEffect_Component) {
+            .triggerCallback = &testFunction,
+            .soundEffect = &monch,
+        };
+    //RENDERING
         world->renders[cheese] = (render_Component) {
             .color = YELLOW,
             .isVisible = true,
@@ -96,6 +105,16 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
             .texture = NULL,
             .zIndex = 0,
             };
+    //BITMASKS
         world->masks[cheese] = 
-            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER;
+            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT;
+}
+
+void testFunction(World *world, Entity self, Entity other) {
+    int skibbidi = other; // (WORKAROUND:) compiler settings do be bitching if I don't use all parameters, but I probably do need those compiler stödhjul såatteh...
+    if (world_DestroyEntity(world, self)) {
+        if (world->triggers[self].soundEffect != NULL) {
+            audio_playSoundPitchVariation(*world->triggers[self].soundEffect);
+        }
+    }
 }
