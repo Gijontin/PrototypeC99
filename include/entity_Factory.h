@@ -11,5 +11,6 @@ void entity_createDaBomb(World *world, Vector2 position);
 void entity_createBIGCHEESE(World *world, Vector2 position);
 
 void testFunction(World *world, Entity self, Entity other);
+void testFunctionBomb(World *world, Entity self, Entity other);
 
 #endif

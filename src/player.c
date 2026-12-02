@@ -32,6 +32,10 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .isImmovable = false,
             .isTrigger = false,
             };
+        world->healths[*player] = (health_Component) {
+            .maxHealth = 3,
+            .health = 3,
+        };
         world->renders[*player] = (render_Component) {
             .color = BLUE,
             .isVisible = true,
@@ -40,5 +44,10 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .zIndex = 0,
             };
         world->masks[*player] = 
-            COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_PLAYER_INPUT;
+            COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_PLAYER_INPUT | COMP_HEALTH;
+}
+
+void player_DebugShowHealth(World *world, const Entity *playerID) {
+    const char *text = TextFormat("Player Health:%d", world->healths[*playerID].health);
+    DrawText(text, 10, 20 * 8, 20, BLACK);
 }

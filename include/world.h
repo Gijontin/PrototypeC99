@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "config.h"
 #include "transform_Component.h"
+#include "health_Component.h"
 #include "collider_Component.h"
 #include "movement_Component.h"
 #include "triggerEffect_Component.h"
@@ -33,6 +34,7 @@ typedef enum {
     COMP_PLAYER_INPUT = 1 << 3,
     COMP_COLLIDER = 1 << 4,
     COMP_TRIGGEREFFECT = 1 << 5,
+    COMP_HEALTH = 1 << 6
 } componentMask;
 
 typedef struct {
@@ -57,6 +59,7 @@ typedef struct World {
     transform_Component transforms[MAX_ENTITIES];
     collider_Component colliders[MAX_ENTITIES];
     movement_Component movements[MAX_ENTITIES];
+    health_Component healths[MAX_ENTITIES];
     triggerEffect_Component triggers[MAX_ENTITIES];
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...

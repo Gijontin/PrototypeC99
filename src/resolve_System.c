@@ -23,8 +23,9 @@ void resolveSystem_Update(World *world) {
         //assert((world->colliders[RawA].isTrigger != world->colliders[RawB].isTrigger));
             bool hasTrigger = world->colliders[RawA].isTrigger; 
             Entity isTrigger = hasTrigger ? RawA : RawB;
+            Entity notTrigger = isTrigger == RawA ? RawB : RawA; //SUNK, SKRIV HELA LOGIKEN FÖR triggerCallback INPUT:EN BÄTTRE
             if (world->triggers[isTrigger].triggerCallback != NULL){
-                world->triggers[isTrigger].triggerCallback(world, isTrigger, 0);
+                world->triggers[isTrigger].triggerCallback(world, isTrigger, notTrigger);
             }
             // if (world_DestroyEntity(world, isTrigger)) {
             //     audio_playSoundPitchVariation(monch);

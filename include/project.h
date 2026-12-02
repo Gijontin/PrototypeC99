@@ -26,6 +26,7 @@
 #include "transform_Component.h"
 #include "movement_Component.h"
 #include "render_Component.h"
+#include "health_Component.h"
 
 //Factories
 #include "entity_Factory.h"

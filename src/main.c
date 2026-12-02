@@ -35,6 +35,7 @@ int main(void){
         if (spawnTimer >= 5.0f) {
             spawnTimer -= 5.0f;
             entity_createBIGCHEESE(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
+            entity_createDaBomb(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
         }
         
         cursor_Update(&cursorPosition);
@@ -65,6 +66,7 @@ int main(void){
             debug_displayFPS();
             debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
             debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
+            player_DebugShowHealth(&world, &player);
 
         EndDrawing();
     }
