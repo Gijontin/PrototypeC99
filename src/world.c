@@ -53,15 +53,15 @@ bool world_DestroyEntity(World *world, Entity id) {
 
 void world_CubeWallFloorSpawner(World *world) {
 
-    for (int i = 0; i < (SCREENWIDTH / tile64); i++) {
-
+    for (int i = 0; i < (SCREENWIDTH / TILESIZE); i++) {
+        
         uint32_t entity = world_CreateEntity(world);
 
         if (entity >= MAX_ENTITIES) {break;}
 
         world->transforms[entity] = (transform_Component) {
-            .position = {0 + (i * tile64), SCREENHEIGHT},
-            .size = {tile64, tile64},
+            .position = {0 + (i * TILESIZE), SCREENHEIGHT},
+            .size = {TILESIZE, TILESIZE},
             .rotation = 0.0f
         };
         world->colliders[entity] = (collider_Component) {
@@ -89,8 +89,8 @@ void world_CubeWallFloorSpawner(World *world) {
         if (entityTop >= MAX_ENTITIES) {break;}
 
         world->transforms[entityTop] = (transform_Component) {
-            .position = {0 + (i * tile64), tile64},
-            .size = {tile64, tile64},
+            .position = {0 + (i * TILESIZE), TILESIZE},
+            .size = {TILESIZE, TILESIZE},
             .rotation = 0.0f
         };
         world->colliders[entityTop] = (collider_Component) {

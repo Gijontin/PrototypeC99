@@ -20,7 +20,8 @@ int main(void){
     player_Init(&world, &player, world_TileInputToPosition(MAX_COLS * 0.5, MAX_ROWS * 0.5));
 
     float spawnTimer = 5.0f;
-    world_CubeWallFloorSpawner(&world);
+    //world_CubeWallFloorSpawner(&world);
+    entity_buildWalls(&world);
 
     while (!WindowShouldClose()){
     //Toggle Debug

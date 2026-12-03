@@ -124,6 +124,17 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT;
 }
 
+void entity_buildWalls(World *world) {
+    for (int row = 1; row < MAX_ROWS - 1; row++){
+        entity_createWall(world, (Vector2){(0), (1 + row) * TILESIZE});
+        entity_createWall(world, (Vector2){TILESIZE * (MAX_COLS - 1), (1 + row) * TILESIZE});
+    }
+    for (int col = 0; col < MAX_COLS; col++){
+        entity_createWall(world, (Vector2){(col * TILESIZE), TILESIZE});
+        entity_createWall(world, (Vector2){(col * TILESIZE), SCREENHEIGHT});
+    }
+}
+
 void testFunction(World *world, Entity self, Entity other) {
     int skibbidi = other; // (WORKAROUND:) compiler settings do be bitching if I don't use all parameters, but I probably do need those compiler stödhjul såatteh...
     if (world_DestroyEntity(world, self)) {
@@ -142,7 +153,6 @@ void testFunctionBomb(World *world, Entity self, Entity other) {
         }
     }
 }
-
 void entity_loseHealth(World *world, Entity this) {
     if ((world->masks[this] & COMP_HEALTH) == COMP_HEALTH) {
         world->healths[this].health -= 1;
