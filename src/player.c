@@ -6,12 +6,13 @@ Entity player = 0;
 
 void player_Init(World *world, Entity *player, Vector2 spawnPos){
     *player = world_CreateEntity(world); //sets player (ID) to 0 and bump up the world.entityCount to 1 (which will assign ID '1' to next Entity)
-
+    //TRANSFORM
         world->transforms[*player] = (transform_Component) {
             .position = spawnPos,
             .size = {TILESIZE, TILESIZE},
             .rotation = 0.0f,
             };
+    //MOVEMENT
         world->movements[*player] = (movement_Component) {
             .speed = 4.0f,
             .speedMultiplier = 1.5f,
@@ -22,6 +23,7 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .maxFallSpeed = 20.0f, //keep it below half of a tilesize...
             .isGrounded = false,
             };
+    //COLLISION (DEPENDS ON TRANSFORM)
         world->colliders[*player] = (collider_Component) {
             .collisionBox = (Rectangle){
                     world->transforms[*player].position.x,
