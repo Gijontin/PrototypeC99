@@ -28,13 +28,14 @@ Hur många decimaler varje enum har och Binary-koden i samma ordningsföljd som 
 */
 typedef enum {
     COMP_NONE = 0,
-    COMP_TRANSFORM = 1 << 0,
-    COMP_MOVEMENT = 1 << 1,
-    COMP_RENDER = 1 << 2,
-    COMP_PLAYER_INPUT = 1 << 3,
-    COMP_COLLIDER = 1 << 4,
-    COMP_TRIGGEREFFECT = 1 << 5,
-    COMP_HEALTH = 1 << 6
+    COMP_DEAD = 1 << 0,
+    COMP_TRANSFORM = 1 << 1,
+    COMP_MOVEMENT = 1 << 2,
+    COMP_RENDER = 1 << 3,
+    COMP_PLAYER_INPUT = 1 << 4,
+    COMP_COLLIDER = 1 << 5,
+    COMP_TRIGGEREFFECT = 1 << 6,
+    COMP_HEALTH = 1 << 7
 } componentMask;
 
 typedef struct {
@@ -66,6 +67,7 @@ typedef struct World {
     uint32_t masks[MAX_ENTITIES];
     uint32_t entityHighWaterCount;
     uint32_t collisionPairBuffer;
+    uint32_t scoreTracker;
 } World;
 
 /*
@@ -83,6 +85,7 @@ Entity world_CreateEntity(World *world);
 bool world_DestroyEntity(World *world, Entity id);
 void world_CubeWallFloorSpawner(World *world);
 void world_Debug(const World *world, bool show);
+void world_displayScore(const World *world);
 
 //static skapar en tillgänglig kopia för alla som använder headern och inline gör nått skit så att matten används och körs direkt ifrån headern eller nått
 //ska vara effektivare när det är små kalkulationer som görs...
@@ -105,5 +108,7 @@ static inline Vector2 world_SnapPosToTile(Vector2 position) {
 
     return (Vector2){col * TILESIZE, (row + 1) * TILESIZE};
 }
-
+static inline void world_scoreIncrease(World *world, uint32_t points){
+    world->scoreTracker += points;
+}
 #endif

@@ -66,6 +66,7 @@ int main(void){
             debug_displayFPS();
             debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
             debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
+            world_displayScore(&world);
             player_DebugShowHealth(&world, &player);
 
         EndDrawing();

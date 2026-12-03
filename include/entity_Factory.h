@@ -12,5 +12,6 @@ void entity_createBIGCHEESE(World *world, Vector2 position);
 
 void testFunction(World *world, Entity self, Entity other);
 void testFunctionBomb(World *world, Entity self, Entity other);
+void entity_loseHealth(World *world, Entity this);
 
 #endif

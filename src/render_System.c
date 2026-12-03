@@ -5,6 +5,19 @@ void renderSystem_Draw(const World *world) {
     uint32_t required = COMP_TRANSFORM | COMP_RENDER;
 
     for (uint32_t i = 0; i < world->entityHighWaterCount; i++) {
+
+    //DEAD - render "tombstone"
+        if ((world->masks[i] & COMP_DEAD) == COMP_DEAD) {
+            DrawRectanglePro((Rectangle){
+                world->transforms[i].position.x,
+                world->transforms[i].position.y,
+                world->transforms[i].size.x,
+                world->transforms[i].size.y},
+                (Vector2){0.0f, world->transforms[i].size.y},
+                world->transforms[i].rotation,
+                GRAY);
+        }
+
         if ((world->masks[i] & required) != required) {continue;}
         if (!world->renders[i].isVisible) {continue;}
 

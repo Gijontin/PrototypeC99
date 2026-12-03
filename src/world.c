@@ -89,7 +89,7 @@ void world_CubeWallFloorSpawner(World *world) {
         if (entityTop >= MAX_ENTITIES) {break;}
 
         world->transforms[entityTop] = (transform_Component) {
-            .position = {0 + (i * tile64), SCREENHEIGHT},
+            .position = {0 + (i * tile64), tile64},
             .size = {tile64, tile64},
             .rotation = 0.0f
         };
@@ -147,4 +147,10 @@ void world_Debug(const World *world, bool show) {
             }
         }
  */
+}
+
+void world_displayScore(const World *world) {
+    int textSize = 20;
+    const char *text = TextFormat("Score: %d", world->scoreTracker);
+    DrawText(text, 10, TILESIZE * 3, textSize, RED);
 }

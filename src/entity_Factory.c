@@ -75,7 +75,7 @@ void entity_createDaBomb(World *world, Vector2 position) {
             };
         world->triggers[bomb] = (triggerEffect_Component) {
             .triggerCallback = &testFunctionBomb,
-            .soundEffect = NULL,
+            .soundEffect = &bomb_explosion,
         };
         world->renders[bomb] = (render_Component) {
             .color = BLACK,
@@ -127,6 +127,7 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
 void testFunction(World *world, Entity self, Entity other) {
     int skibbidi = other; // (WORKAROUND:) compiler settings do be bitching if I don't use all parameters, but I probably do need those compiler stödhjul såatteh...
     if (world_DestroyEntity(world, self)) {
+        world_scoreIncrease(world, 1);
         if (world->triggers[self].soundEffect != NULL) {
             audio_playSoundPitchVariation(*world->triggers[self].soundEffect);
         }
@@ -134,11 +135,21 @@ void testFunction(World *world, Entity self, Entity other) {
 }
 void testFunctionBomb(World *world, Entity self, Entity other) {
     if (world_DestroyEntity(world, self)) {
-        if ((world->masks[other] & COMP_HEALTH) == COMP_HEALTH) {
-            world->healths[other].health -= 1;
-        }
+        
+        entity_loseHealth(world, other);
         if (world->triggers[self].soundEffect != NULL) {
             audio_playSoundPitchVariation(*world->triggers[self].soundEffect);
         }
     }
+}
+
+void entity_loseHealth(World *world, Entity this) {
+    if ((world->masks[this] & COMP_HEALTH) == COMP_HEALTH) {
+        world->healths[this].health -= 1;
+
+        if (world->healths[this].health <= 0) {
+            world->masks[this] = COMP_DEAD;
+        }
+    }
+
 }

@@ -1,12 +1,13 @@
 #include "audio.h"
 
 Sound monch;
-
+Sound bomb_explosion;
 void audio_Init(){
 
     InitAudioDevice();
 
     monch = LoadSound("C:/Users/Admin/Projects/Prototype_C99/assets/monch.wav");
+    bomb_explosion = LoadSound("C:/Users/Admin/Projects/Prototype_C99/assets/bomb.mp3");
 }
 void audio_DeInit() {
 
