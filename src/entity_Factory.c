@@ -111,6 +111,10 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
             .triggerCallback = &testFunction,
             .soundEffect = &monch,
         };
+    //LIFE_DURATION
+        world->lifedurs[cheese] = (lifeDuration_Component){
+            .remainingDuration = 3.0f
+        };
     //RENDERING
         world->renders[cheese] = (render_Component) {
             .color = YELLOW,
@@ -121,7 +125,7 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
             };
     //BITMASKS
         world->masks[cheese] = 
-            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT;
+            COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT | COMP_LIFEDURATION;
 }
 
 void entity_buildWalls(World *world) {

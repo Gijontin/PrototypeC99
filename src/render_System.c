@@ -26,12 +26,6 @@ void renderSystem_Draw(const World *world) {
         {
         case RND_CIRCLE: {
             dt_DrawCircle(dt_TransformToCircle(world, i), world->renders[i].color);
-            // DrawCircle(
-            //     world->transforms[i].position.x + (world->transforms->size.x * 0.5f),
-            //     world->transforms[i].position.y - (world->transforms->size.y * 0.5f),
-            //     (world->transforms->size.x * 0.5f),
-            //     world->renders[i].color
-            // );
         }
         break;
         case RND_REC: {

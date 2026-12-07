@@ -8,6 +8,7 @@
 #include "collider_Component.h"
 #include "movement_Component.h"
 #include "triggerEffect_Component.h"
+#include "lifeDuration_Component.h"
 #include "render_Component.h"
 
 #define MAX_ENTITIES 256
@@ -35,7 +36,8 @@ typedef enum {
     COMP_PLAYER_INPUT = 1 << 4,
     COMP_COLLIDER = 1 << 5,
     COMP_TRIGGEREFFECT = 1 << 6,
-    COMP_HEALTH = 1 << 7
+    COMP_HEALTH = 1 << 7,
+    COMP_LIFEDURATION = 1 << 8,
 } componentMask;
 
 typedef struct {
@@ -56,12 +58,14 @@ typedef struct {} World; (anonym deklaration)
 - Bästa exemplet hur det används utan #include finnes i headern: triggerEffect_Component.h
 */
 typedef struct World {
+    /* Kolla in "sparse set" i framtiden för infinite component composition över bitmask med bara 32/64 flaggor...*/
     Vector2 worldGrid[MAX_COLS * MAX_ROWS];
     transform_Component transforms[MAX_ENTITIES];
     collider_Component colliders[MAX_ENTITIES];
     movement_Component movements[MAX_ENTITIES];
     health_Component healths[MAX_ENTITIES];
     triggerEffect_Component triggers[MAX_ENTITIES];
+    lifeDuration_Component lifedurs[MAX_ENTITIES];
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...
     uint32_t masks[MAX_ENTITIES];

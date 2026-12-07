@@ -27,11 +27,13 @@
 #include "movement_Component.h"
 #include "render_Component.h"
 #include "health_Component.h"
+#include "lifeDuration_Component.h"
 
 //Factories
 #include "entity_Factory.h"
 
 // System/Modules (kom ihåg att ha dem i rätt ordning av dependancies)
+#include "lifeDuration_System.h"
 #include "input_System.h"
 #include "movement_System.h"
 #include "collision_System.h"

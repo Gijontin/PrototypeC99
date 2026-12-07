@@ -63,6 +63,7 @@ int main(void){
             entity_createDaBomb(&world, world_SnapPosToTile(cursorPosition));
         }
 
+        lifeDurationSystem_Update(&world);
         inputSystem_Update(&world);
         movementSystem_Update(&world, deltaTime);
         collisionSystem_Update(&world);
