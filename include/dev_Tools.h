@@ -1,0 +1,11 @@
+#ifndef DEV_TOOLS_H
+#define DEV_TOOLS_H
+
+#include "raylib.h"
+#include "world.h"
+#include "shapes.h"
+
+Circle dt_TransformToCircle(World *world, int id);
+void dt_DrawCircle(Circle c, Color color);
+
+#endif

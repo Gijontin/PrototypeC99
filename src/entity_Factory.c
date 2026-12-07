@@ -80,7 +80,7 @@ void entity_createDaBomb(World *world, Vector2 position) {
         world->renders[bomb] = (render_Component) {
             .color = BLACK,
             .isVisible = true,
-            .type = RND_REC,
+            .type = RND_CIRCLE,
             .texture = NULL,
             .zIndex = 0,
             };
@@ -115,7 +115,7 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->renders[cheese] = (render_Component) {
             .color = YELLOW,
             .isVisible = true,
-            .type = RND_REC,
+            .type = RND_CIRCLE,
             .texture = NULL,
             .zIndex = 0,
             };

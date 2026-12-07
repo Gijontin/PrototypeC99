@@ -1,5 +1,19 @@
 #include "project.h"
 
+//Run emcc in your project folder pointing to /c/raylib/raylib/src/libraylib.web.a
+#if defined(PLATFORM_WEB) //some weird pre-setup for emscripten - it's suppose to compile the game into some web html shit that can be put onto a webpage with JS...
+    #include <emscripten/emscripten.h>
+#endif
+/*
+# 1. Load Emscripten into your current terminal session (skip if already active)
+source /c/raylib/emsdk/emsdk_env.sh
+
+# 2. Compile your C files and link libraylib.web.a
+emcc *.c -o index.html -Os -Wall /c/raylib/raylib/src/libraylib.web.a -I/c/raylib/raylib/src -s USE_GLFW=3 -s ASYNCIFY -DPLATFORM_WEB
+
+*/
+
+
 int main(void){
     //debug prototype-calls
     void debug_displayFPS();

@@ -1,4 +1,5 @@
 #include "render_System.h"
+#include "dev_Tools.h"
 
 void renderSystem_Draw(const World *world) {
     
@@ -20,11 +21,17 @@ void renderSystem_Draw(const World *world) {
 
         if ((world->masks[i] & required) != required) {continue;}
         if (!world->renders[i].isVisible) {continue;}
-
+    //RENDER-SWITCH
         switch (world->renders[i].type)
         {
         case RND_CIRCLE: {
-
+            dt_DrawCircle(dt_TransformToCircle(world, i), world->renders[i].color);
+            // DrawCircle(
+            //     world->transforms[i].position.x + (world->transforms->size.x * 0.5f),
+            //     world->transforms[i].position.y - (world->transforms->size.y * 0.5f),
+            //     (world->transforms->size.x * 0.5f),
+            //     world->renders[i].color
+            // );
         }
         break;
         case RND_REC: {
