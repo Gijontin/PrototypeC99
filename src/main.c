@@ -56,7 +56,8 @@ int main(void){
         cursor_Update(&cursorPosition);
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            entity_createBIGCHEESE(&world, world_SnapPosToTile(cursorPosition));
+            //entity_createBIGCHEESE(&world, world_SnapPosToTile(cursorPosition));
+            entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
             //entity_createWall(&world, world_SnapPosToTile(cursorPosition));

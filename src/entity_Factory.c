@@ -1,3 +1,4 @@
+#include <math.h>
 #include "entity_Factory.h"
 #include "audio.h"
 
@@ -58,8 +59,11 @@ void entity_createDaBomb(World *world, Vector2 position) {
         } else {
             world->movements[bomb].direction.x = (GetRandomValue(0, 1) == 1) ? 1.0f : -1.0f;
         }
-
+        //bestämmer om du skjuter uppåt eller nedåt
         world->movements[bomb].direction.y = (position.y < (SCREENHEIGHT * 0.5f)) ? 1.0f : -1.0f;
+
+        //random vinkel, ex: du skjuter till uppåt-höger men i hur många graders vinkel...?
+            //angles utgör procent, och omfånget är på 180 grader vinkel (vänster-till-höger)
         world->movements[bomb].angle.x = (float)GetRandomValue(0.0f, 1000.0f) / 1000.0f;
         world->movements[bomb].angle.y = (float)GetRandomValue(0.0f, 1000.0f) / 1000.0f;
 
@@ -127,7 +131,70 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->masks[cheese] = 
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT | COMP_LIFEDURATION;
 }
+void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition) {
+    Entity projectile = world_CreateEntity(world);
+    //TRANSFORM
+    world->transforms[projectile] = (transform_Component) {
+        .position = shooterposition,
+        .size = {10, 10},
+        .rotation = 0.0f,
+    };
+    //MOVEMENT
+    world->movements[projectile] = (movement_Component) {
+        .direction = {0, 0},
+        .velocity = {0, 0},
+        .angle = {0, 0}, //with the formula for projectiles i movement_System behöver bara .y randomize:as mellan 0.0f till 1.0f för att få fi
+        .speed = 6.0f,
+        .speedMultiplier = 1.0f,
+        .canMove = true,
+        .isProjectile = true,
+    };
+        //MOVE-MATH
+        float deltaX = targetposition.x - shooterposition.x; //om summan blir under 0 vet vi målet är till höger eller vänster...
+        float deltaY = targetposition.y - shooterposition.y; //om summan blir under 0 vet vi målet är över eller under...
+            //bestäm riktning tack vare deltavärdena:
+            world->movements[projectile].direction.x = (deltaX >= 0.0f) ? 1.0f : -1.0f;
+            world->movements[projectile].direction.y = (deltaY >= 0.0f) ? 1.0f : -1.0f;
 
+        //räkna ut angle's procentuella vinkling genom att räkna ut deltornas absoluta värde (absolute value betyder att de skiter i om talet är negativt och gör det positivt)
+        float maxVal = fmaxf(fabsf(deltaX), fabsf(deltaY));
+
+        if (maxVal > 0.00001f) {
+            world->movements[projectile].angle.x = fabsf(deltaX) / maxVal;
+            world->movements[projectile].angle.y = fabsf(deltaY) / maxVal;
+        } else {
+            world->movements[projectile].angle.x = 0.0f;
+            world->movements[projectile].angle.y = 0.0f;
+        }
+
+    //COLLIDE
+    world->colliders[projectile] = (collider_Component) {
+        .collisionBox = (Rectangle) {
+            world->transforms[projectile].position.x,
+            world->transforms[projectile].position.y,
+            world->transforms[projectile].size.x,
+            world->transforms[projectile].size.y
+        },
+        .isImmovable = false,
+        .isTrigger = true,
+    };
+    //TRIGGER
+    world->triggers[projectile] = (triggerEffect_Component) {
+        .triggerCallback = NULL,
+        .soundEffect = &bomb_explosion,
+    };
+    //RENDER
+    world->renders[projectile] = (render_Component) {
+        .color = GREEN,
+        .isVisible = true,
+        .type = RND_CIRCLE,
+        .texture = NULL,
+        .zIndex = 0,
+    };
+    //MASK FLAGS
+    world->masks[projectile] =
+    COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER;
+}
 void entity_buildWalls(World *world) {
     for (int row = 1; row < MAX_ROWS - 1; row++){
         entity_createWall(world, (Vector2){(0), (1 + row) * TILESIZE});
