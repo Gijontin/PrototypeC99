@@ -131,6 +131,43 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->masks[cheese] = 
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT | COMP_LIFEDURATION;
 }
+
+void entity_playerBoost(World *world, Vector2 position) {
+    Entity boostR = world_CreateEntity(world);
+
+    //TRANSFORM
+    world->transforms[boostR] = (transform_Component){
+        .position = position,
+        .rotation = 0.0f,
+        .size = {20, 20},
+    };
+    //COLLIDE
+    world->colliders[boostR] = (collider_Component) {
+        .collisionBox = (Rectangle){
+                world->transforms[boostR].position.x,
+                world->transforms[boostR].position.y,
+                world->transforms[boostR].size.x,
+                world->transforms[boostR].size.y,
+            },
+        .isImmovable = false,
+        .isTrigger = true,
+        };
+    //TRIGGER
+    world->triggers[boostR] = (triggerEffect_Component){
+        .triggerCallback = &test_applyBuff,
+        .soundEffect = NULL,
+    };
+    //RENDER
+    world->renders[boostR] = (render_Component){
+        .type = RND_REC,
+        .isVisible = true,
+        .zIndex = 0,
+        .color = GREEN,
+    };
+    //MASKS
+    world->masks[boostR] =
+    COMP_TRANSFORM | COMP_COLLIDER | COMP_TRIGGEREFFECT | COMP_RENDER;
+}
 void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition) {
     Entity projectile = world_CreateEntity(world);
     //TRANSFORM
@@ -205,7 +242,22 @@ void entity_buildWalls(World *world) {
         entity_createWall(world, (Vector2){(col * TILESIZE), SCREENHEIGHT});
     }
 }
+void test_applyBuff(World *world, Entity self, Entity target) {
+    //guard checks for COMP_ and shit
+    //destroy self
+    if (world_DestroyEntity(world, self)) {
+        if ((world->masks[target] & COMP_MOVEMENT) == COMP_MOVEMENT) {
+            //apply component to entity through adding id to comp and an additional mask to correct id'd mask
+            world->speedbuffs[target] = (speedBuff_Component) {
+                .speedMultiplier = 1.5,
+                .remainingDuration = 2.0,
+            };
+            //APPEND BITMASKS WITH AN ADDITIONAL COMP
+            world->masks[target] |= COMP_SPEEDBUFF;
+        }
 
+    }
+}
 void testFunction(World *world, Entity self, Entity other) {
     int skibbidi = other; // (WORKAROUND:) compiler settings do be bitching if I don't use all parameters, but I probably do need those compiler stödhjul såatteh...
     if (world_DestroyEntity(world, self)) {

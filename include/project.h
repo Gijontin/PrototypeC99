@@ -23,6 +23,7 @@
 
 // ECS Components
 #include "triggerEffect_Component.h"
+#include "speedBuff_Component.h"
 #include "transform_Component.h"
 #include "movement_Component.h"
 #include "render_Component.h"
@@ -33,6 +34,7 @@
 #include "entity_Factory.h"
 
 // System/Modules (kom ihåg att ha dem i rätt ordning av dependancies)
+#include "speedBuff_System.h"
 #include "lifeDuration_System.h"
 #include "input_System.h"
 #include "movement_System.h"

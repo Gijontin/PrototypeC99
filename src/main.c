@@ -61,10 +61,12 @@ int main(void){
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
             //entity_createWall(&world, world_SnapPosToTile(cursorPosition));
-            entity_createDaBomb(&world, world_SnapPosToTile(cursorPosition));
+            //entity_createDaBomb(&world, world_SnapPosToTile(cursorPosition));
+            entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
         }
 
         lifeDurationSystem_Update(&world);
+        speedBuffSystem_Update(&world);
         inputSystem_Update(&world);
         movementSystem_Update(&world, deltaTime);
         collisionSystem_Update(&world);

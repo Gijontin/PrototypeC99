@@ -9,6 +9,7 @@
 #include "movement_Component.h"
 #include "triggerEffect_Component.h"
 #include "lifeDuration_Component.h"
+#include "speedBuff_Component.h"
 #include "render_Component.h"
 
 #define MAX_ENTITIES 256
@@ -38,6 +39,7 @@ typedef enum {
     COMP_TRIGGEREFFECT = 1 << 6,
     COMP_HEALTH = 1 << 7,
     COMP_LIFEDURATION = 1 << 8,
+    COMP_SPEEDBUFF = 1 << 9,
 } componentMask;
 
 typedef struct {
@@ -65,6 +67,7 @@ typedef struct World {
     movement_Component movements[MAX_ENTITIES];
     health_Component healths[MAX_ENTITIES];
     triggerEffect_Component triggers[MAX_ENTITIES];
+    speedBuff_Component speedbuffs[MAX_ENTITIES];
     lifeDuration_Component lifedurs[MAX_ENTITIES];
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...

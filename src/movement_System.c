@@ -9,8 +9,17 @@ void movementSystem_Update(World *world, float dt) {
         if ((world->masks[i] & required) != required) {continue;}
         if (!world->movements[i].canMove) {continue;}
 
+    //ADJUST SPEED FOR IF THERE'S A SPEEDBUFF OR NOT (PRIOR TO APPLYING IT TO X/Y)
+        float snapShotCurrentSpeed = world->movements[i].speed;
+        if ((world->masks[i] & COMP_SPEEDBUFF) == COMP_SPEEDBUFF) {
+            snapShotCurrentSpeed *= world->speedbuffs[i].speedMultiplier;
+        }
+
     // X
-        world->movements[i].velocity.x = world->movements[i].direction.x * (world->movements[i].speed * world->movements[i].speedMultiplier);
+        world->movements[i].velocity.x = world->movements[i].direction.x * snapShotCurrentSpeed;
+        
+        //first prototype calc.
+        //world->movements[i].velocity.x = world->movements[i].direction.x * (world->movements[i].speed * world->movements[i].speedMultiplier);
     
     // Y
         //(GRAVITY ON) PLATFORMER MODE 
@@ -35,7 +44,8 @@ void movementSystem_Update(World *world, float dt) {
         } 
         //(GRAVITY OFF) TOP-DOWN MODE 
         else {
-            world->movements[i].velocity.y = world->movements[i].direction.y * (world->movements[i].speed * world->movements[i].speedMultiplier);
+            world->movements[i].velocity.y = world->movements[i].direction.y * snapShotCurrentSpeed;
+            //world->movements[i].velocity.y = world->movements[i].direction.y * (world->movements[i].speed * world->movements[i].speedMultiplier);
         }
 
     //Update Position
