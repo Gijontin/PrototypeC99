@@ -51,6 +51,20 @@ bool world_DestroyEntity(World *world, Entity id) {
     }
 }
 
+void world_ClearDeadEntities_Update(World *world) {
+    for (int i = 0; i < world->entityHighWaterCount; i++) {
+        if ((world->masks[i] & COMP_DEAD) != COMP_DEAD) {continue;}
+        /* WORKS AS LONG AS:
+        1. All other functions/updaters have proper Mask-check GUARDS.
+
+        2. No malloc pointer memory freeing shenanigans i required in ANY of the components
+
+        3. For the most part, if this updater is always the LAST IN LINE
+        */
+        world->masks[i] = COMP_NONE;
+    }
+}
+
 void world_CubeWallFloorSpawner(World *world) {
 
     for (int i = 0; i < (SCREENWIDTH / TILESIZE); i++) {

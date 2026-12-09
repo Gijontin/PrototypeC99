@@ -34,7 +34,8 @@ int main(void){
     player_Init(&world, &player, world_TileInputToPosition(MAX_COLS * 0.5, MAX_ROWS * 0.5));
 
     float spawnTimer = 5.0f;
-    //world_CubeWallFloorSpawner(&world);
+    float spawnTimer2 = 10.0f;
+
     entity_buildWalls(&world);
 
     while (!WindowShouldClose()){
@@ -51,6 +52,11 @@ int main(void){
             spawnTimer -= 5.0f;
             entity_createBIGCHEESE(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
             entity_createDaBomb(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
+        }
+        spawnTimer2 += GetFrameTime();
+        if (spawnTimer2 >= 10.0f) {
+            spawnTimer2 -= 10.0f;
+            entity_playerBoost(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
         }
         
         cursor_Update(&cursorPosition);
@@ -71,6 +77,10 @@ int main(void){
         movementSystem_Update(&world, deltaTime);
         collisionSystem_Update(&world);
         resolveSystem_Update(&world);
+
+        //ALWAYS LAST IN LINE (AS THE FINAL UPDATER)
+        world_ClearDeadEntities_Update(&world);
+
 
         BeginDrawing();
 

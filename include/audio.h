@@ -5,6 +5,7 @@
 
 extern Sound monch;
 extern Sound bomb_explosion;
+extern Sound pop;
 
 void audio_Init();
 void audio_DeInit();

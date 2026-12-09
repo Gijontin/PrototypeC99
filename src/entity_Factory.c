@@ -139,7 +139,7 @@ void entity_playerBoost(World *world, Vector2 position) {
     world->transforms[boostR] = (transform_Component){
         .position = position,
         .rotation = 0.0f,
-        .size = {20, 20},
+        .size = {TILESIZE, TILESIZE},
     };
     //COLLIDE
     world->colliders[boostR] = (collider_Component) {
@@ -155,7 +155,7 @@ void entity_playerBoost(World *world, Vector2 position) {
     //TRIGGER
     world->triggers[boostR] = (triggerEffect_Component){
         .triggerCallback = &test_applyBuff,
-        .soundEffect = NULL,
+        .soundEffect = &pop,
     };
     //RENDER
     world->renders[boostR] = (render_Component){
@@ -247,6 +247,9 @@ void test_applyBuff(World *world, Entity self, Entity target) {
     //destroy self
     if (world_DestroyEntity(world, self)) {
         if ((world->masks[target] & COMP_MOVEMENT) == COMP_MOVEMENT) {
+            if (world->triggers[self].soundEffect != NULL) {
+                audio_playSoundPitchVariation(*world->triggers[self].soundEffect);
+            }
             //apply component to entity through adding id to comp and an additional mask to correct id'd mask
             world->speedbuffs[target] = (speedBuff_Component) {
                 .speedMultiplier = 1.5,
