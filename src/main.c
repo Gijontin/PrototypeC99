@@ -25,6 +25,7 @@ int main(void){
     SetTargetFPS(60);
     SetRandomSeed((unsigned int)time(NULL)); //needs to be AFTER InitWindow
 
+    textures_Init();
     audio_Init();
 
     bool debugIsOn = false;
@@ -101,6 +102,7 @@ int main(void){
         EndDrawing();
     }
     
+    textures_DInit();
     audio_DeInit();
     CloseWindow();
 

@@ -1,5 +1,6 @@
 #include <math.h>
 #include "entity_Factory.h"
+#include "textures.h"
 #include "audio.h"
 
 void entity_createWall(World *world, Vector2 position) {
@@ -123,8 +124,8 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->renders[cheese] = (render_Component) {
             .color = YELLOW,
             .isVisible = true,
-            .type = RND_CIRCLE,
-            .texture = NULL,
+            .type = RND_SPRITE,
+            .texture = &t2d_cheese,
             .zIndex = 0,
             };
     //BITMASKS

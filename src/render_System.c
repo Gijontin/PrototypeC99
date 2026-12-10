@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "render_System.h"
 #include "dev_Tools.h"
 
@@ -40,7 +41,23 @@ void renderSystem_Draw(const World *world) {
         }
         break;
         case RND_SPRITE: {
+            //GUARD
+            if (world->renders[i].texture == NULL) {break;}
 
+            //optimzing this in the future comes down to sorting entities by which texture they're using, so everyone that uses the cheese is done in a batch, everyone who uses something else is down in their batc etc etc...
+
+            //make it less anoying to type the DrawTexturePro...
+            transform_Component *tf = &world->transforms[i];
+            Texture2D *txt2d = world->renders[i].texture;
+
+            DrawTexturePro(
+                *txt2d,
+                (Rectangle){0.0f, 0.0f, (float)txt2d->width, (float)txt2d->height}, //just which frame to take form the image (mostly for animations)
+                (Rectangle){tf->position.x, tf->position.y - tf->size.y, tf->size.x, tf->size.y}, //destination on screen n shit...
+                (Vector2){0.0f, 0.0f}, //anchor point when rotating, so I would want to change this into the center of the image if I wanted a spinning animation, like a sawblade...
+                0.0f, //amount of rotation
+                WHITE
+            );
         }
         break;
         
