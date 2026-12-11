@@ -166,5 +166,6 @@ void world_Debug(const World *world, bool show) {
 void world_displayScore(const World *world) {
     int textSize = 20;
     const char *text = TextFormat("Score: %d", world->scoreTracker);
-    DrawText(text, 10, TILESIZE * 3, textSize, RED);
+    DrawText(text, 11, (TILESIZE * 3) - 1, textSize, ORANGE);
+    DrawText(text, 10, TILESIZE * 3, textSize, YELLOW);
 }

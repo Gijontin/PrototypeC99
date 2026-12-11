@@ -85,8 +85,8 @@ void entity_createDaBomb(World *world, Vector2 position) {
         world->renders[bomb] = (render_Component) {
             .color = BLACK,
             .isVisible = true,
-            .type = RND_CIRCLE,
-            .texture = NULL,
+            .type = RND_SPRITE,
+            .texture = &t2d_daBomb,
             .zIndex = 0,
             };
         world->masks[bomb] = 
@@ -160,7 +160,8 @@ void entity_playerBoost(World *world, Vector2 position) {
     };
     //RENDER
     world->renders[boostR] = (render_Component){
-        .type = RND_REC,
+        .type = RND_SPRITE,
+        .texture = &t2d_speedBuff,
         .isVisible = true,
         .zIndex = 0,
         .color = GREEN,
@@ -264,7 +265,7 @@ void test_applyBuff(World *world, Entity self, Entity target) {
 }
 void testFunction(World *world, Entity self, Entity other) {
     int skibbidi = other; // (WORKAROUND:) compiler settings do be bitching if I don't use all parameters, but I probably do need those compiler stödhjul såatteh...
-    if (world_DestroyEntity(world, self)) {
+    if (((world->masks[other] & COMP_PLAYER_INPUT) == COMP_PLAYER_INPUT) && world_DestroyEntity(world, self)) {
         world_scoreIncrease(world, 1);
         if (world->triggers[self].soundEffect != NULL) {
             audio_playSoundPitchVariation(*world->triggers[self].soundEffect);

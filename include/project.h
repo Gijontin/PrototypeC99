@@ -16,6 +16,7 @@
 
 // My own core headers (utility, configs, globals etc...)
 #include "config.h"
+#include "gameState.h"
 #include "textures.h"
 #include "cursor.h"
 #include "audio.h"

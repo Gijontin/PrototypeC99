@@ -34,10 +34,12 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .isImmovable = false,
             .isTrigger = false,
             };
+    //HEALTH
         world->healths[*player] = (health_Component) {
             .maxHealth = 3,
             .health = 3,
         };
+    //TEXTURES
         world->renders[*player] = (render_Component) {
             .color = BLUE,
             .isVisible = true,
@@ -45,7 +47,8 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .texture = NULL,
             .zIndex = 0,
             };
-        world->masks[*player] = 
+    //BITMASK
+            world->masks[*player] = 
             COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_PLAYER_INPUT | COMP_HEALTH;
 }
 
