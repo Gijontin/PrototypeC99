@@ -79,6 +79,11 @@ void movementSystem_Update(World *world, float dt) {
 
             world->transforms[i].position.x += world->movements[i].velocity.x * dt;
             world->transforms[i].position.y += world->movements[i].velocity.y * dt;
+
+            if (world->transforms[i].position.x > SCREENWIDTH || world->transforms[i].position.x < 0 ||
+            world->transforms[i].position.y > SCREENHEIGHT || world->transforms[i].position.x < 0) {
+                world->masks[i] |= COMP_DEAD;
+            }
         }
         else {
             world->transforms[i].position.x += world->movements[i].velocity.x * dt;
