@@ -6,6 +6,15 @@
 #include "config.h"
 #include "world.h"
 
+typedef struct {
+    float timer;
+    float timeLapsed;
+} CoolDownTimer;
+
+extern CoolDownTimer spawnTimer_cheese;
+extern CoolDownTimer spawnTimer_dabomb;
+extern CoolDownTimer spawnTimer_playerboost;
+
 void entity_createWall(World *world, Vector2 position);
 void entity_createEnemy(World *world, Vector2 position);
 void entity_createDaBomb(World *world, Vector2 position);
@@ -13,6 +22,8 @@ void entity_createBIGCHEESE(World *world, Vector2 position);
 void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition);
 void entity_playerBoost(World *world, Vector2 position);
 void entity_buildWalls(World *world);
+
+void entity_FunctionTimer(void (*functionName)(World *, Vector2), World *w, Vector2 pos, CoolDownTimer *cdtimer, float deltaValue);
 
 void test_applyBuff(World *world, Entity self, Entity target);
 void testFunction(World *world, Entity self, Entity other);

@@ -3,6 +3,19 @@
 #include "textures.h"
 #include "audio.h"
 
+CoolDownTimer spawnTimer_cheese = {
+    .timeLapsed = 0.0f,
+    .timer = 2.5f,
+};
+CoolDownTimer spawnTimer_dabomb = {
+    .timeLapsed = 0.0f,
+    .timer = 8.0f,
+};
+CoolDownTimer spawnTimer_playerboost = {
+    .timeLapsed = 0.0f,
+    .timer = 10.0f,
+};
+
 void entity_createWall(World *world, Vector2 position) {
     Entity wall = world_CreateEntity(world);
         world->transforms[wall] = (transform_Component) {
@@ -272,6 +285,17 @@ void testFunction(World *world, Entity self, Entity other) {
         }
     }
 }
+
+void entity_FunctionTimer(void (*functionName)(World *, Vector2), World *w, Vector2 pos, CoolDownTimer *cdtimer, float deltaValue){
+
+    cdtimer->timeLapsed += deltaValue;
+
+    if (cdtimer->timeLapsed >= cdtimer->timer) {
+        cdtimer->timeLapsed = 0.0f;
+        functionName(w, pos);
+    }
+}
+
 void testFunctionBomb(World *world, Entity self, Entity other) {
     if (world_DestroyEntity(world, self)) {
         

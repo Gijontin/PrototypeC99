@@ -58,20 +58,15 @@ int main(void){
                     debugIsOn = !debugIsOn;
                 }
             //Delta Time calc, normalized even further to Pixels Per Second
-                float deltaTime = GetFrameTime() * 60.0f; 
+                float deltaTime = GetFrameTime() * 60.0f;
+                float dt = GetFrameTime();
                 
             //Updaters
-                spawnTimer += GetFrameTime();
-                if (spawnTimer >= 5.0f) {
-                    spawnTimer -= 5.0f;
-                    entity_createBIGCHEESE(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
-                    entity_createDaBomb(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
-                }
-                spawnTimer2 += GetFrameTime();
-                if (spawnTimer2 >= 10.0f) {
-                    spawnTimer2 -= 10.0f;
-                    entity_playerBoost(&world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)));
-                }
+
+                //spawntimers
+                entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);
+                entity_FunctionTimer(entity_createDaBomb, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_dabomb, dt);
+                entity_FunctionTimer(entity_playerBoost, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
                 
                 cursor_Update(&cursorPosition);
 
