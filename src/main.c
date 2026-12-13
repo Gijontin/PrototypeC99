@@ -60,14 +60,16 @@ int main(void){
         //Regular Delta Time
             float dt = GetFrameTime();
     
+        ui_cycleThemeIndex();
+        
     //GAME STATE MACHINE
         switch (Game.current){
             case STATE_MENU: {
                 //newGameState(&Game, STATE_GAMEPLAY);
                 BeginDrawing();
-                    ClearBackground(pp_base.window_bg);
+                    ClearBackground(pp_Current->window_bg);
                     ui_UpdateUI(&btn_start, &cursorPosition);
-                    btn_FiveLayering(btn_start, &pp_button);
+                    btn_FiveLayering(btn_start, pp_Current);
                 EndDrawing();
             } 
             break;
@@ -106,7 +108,7 @@ int main(void){
 
                 BeginDrawing();
 
-                    ClearBackground(pp_base.window_bg);
+                    ClearBackground(pp_Current->window_bg);
 
                 //Main Renderer
                     renderSystem_Draw(&world);

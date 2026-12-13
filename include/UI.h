@@ -13,6 +13,16 @@ typedef enum {
     BTN_PRESS
 } buttonState;
 
+typedef enum {
+    THEME_EMPTY,
+    THEME_TOXIC,
+    THEME_WOODS,
+    THEME_ASHLANDS,
+    THEME_PARCHMENT,
+    THEME_DESERT,
+    THEME_ICE,
+} PP_THEME_ID;
+
 typedef struct {
     Color window_bg;
     Color control_bg;
@@ -50,13 +60,20 @@ static inline Button ui_createButton(float x, float y, float w, float h, const c
 }
 
 //various pallettes:
-extern const ProgramPalette pp_base;
+extern const ProgramPalette *pp_Current;
+extern const ProgramPalette pp_toxicmarsh;
 extern const ProgramPalette pp_button;
+extern const ProgramPalette pp_woods;
+extern const ProgramPalette pp_ashlands;
+extern const ProgramPalette pp_parchment;
+extern const ProgramPalette pp_desert;
+extern const ProgramPalette pp_ice;
 
 extern Button btn_start;
 
 void ui_InitUI();
 void ui_UpdateUI(Button *btn,/*array of all the ui elements to check,*/const Vector2 *cursorpos);
+void ui_cycleThemeIndex();
 void ui_RenderUI(Button btn,/*array of all the ui elements to check,*/const ProgramPalette *pal);
 void btn_FiveLayering(Button btn, const ProgramPalette *pal);
 
