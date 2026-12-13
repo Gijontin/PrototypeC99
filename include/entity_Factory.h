@@ -7,7 +7,7 @@
 #include "world.h"
 
 typedef struct {
-    float timer;
+    const float timer;
     float timeLapsed;
 } CoolDownTimer;
 

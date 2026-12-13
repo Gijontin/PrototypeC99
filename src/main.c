@@ -1,4 +1,5 @@
 #include "project.h"
+#include "UI.h"
 
 //Run emcc in your project folder pointing to /c/raylib/raylib/src/libraylib.web.a
 #if defined(PLATFORM_WEB) //some weird pre-setup for emscripten - it's suppose to compile the game into some web html shit that can be put onto a webpage with JS...
@@ -20,66 +21,78 @@ int main(void){
     void debug_displayPlayerPosition(const World *world, Entity player, Vector2 position, int fontsize);
     void debug_displayHighestEntityID(const World *world, Vector2 position, int fontsize);
 
+//INIT APP WINDOW (MUST BE FIRST)
     //1280x720, kinda baseline 720p resolution, but can easily scale to 1080, 1440, and 4K by multiplying with 1.5x, 2x, or 3x (respectively)
     InitWindow(SCREENWIDTH, SCREENHEIGHT, "PrototypeC99");
     SetTargetFPS(60);
-    SetRandomSeed((unsigned int)time(NULL)); //needs to be AFTER InitWindow
+    SetRandomSeed((unsigned int)time(NULL)); //needs to be AFTER InitWindow - it's for Raylib's built-in number randomizer...
 
 //INITS
     textures_Init();
     audio_Init();
-    GameStateStatus Game = {
-        .current = STATE_MENU,
-        .previous = STATE_NONE
-    };
 
+    //demo, UI elements
+    ui_InitUI();
+
+    //demo, game state (build into a init/handler system-function later...)
+    // GameStateStatus Game = {
+    //     .current = STATE_MENU,
+    //     .previous = STATE_NONE
+    // };
+
+    //demo, world and player starts
     World world = {0};
     world_Init(&world);
     player_Init(&world, &player, world_TileInputToPosition(MAX_COLS * 0.5, MAX_ROWS * 0.5));
     
     bool debugIsOn = false;
 
-    float spawnTimer = 5.0f;
-    float spawnTimer2 = 10.0f;
-
+    //demo, actually build the walls that make up a world's(map's) "arena"
     entity_buildWalls(&world);
 
     while (!WindowShouldClose()){
 
+    //UPDATERS INDEPENDANT OF GAME STATE
+        //Cursor Update (omnipotentially exists beyond the state of the game, all hail da cursor!!!)
+        cursor_Update(&cursorPosition);
+        //Pixel Delta Time calc, normalized even further to Pixels Per Second (experimenting)
+            float deltaTime = GetFrameTime() * 60.0f;
+        //Regular Delta Time
+            float dt = GetFrameTime();
+    
     //GAME STATE MACHINE
         switch (Game.current){
             case STATE_MENU: {
-                newGameState(&Game, STATE_GAMEPLAY);
-                } 
+                //newGameState(&Game, STATE_GAMEPLAY);
+                BeginDrawing();
+                    ClearBackground(pp_base.window_bg);
+                    ui_UpdateUI(&btn_start, &cursorPosition);
+                    btn_FiveLayering(btn_start, &pp_button);
+                EndDrawing();
+            } 
             break;
             case STATE_GAMEPLAY: {
             //Toggle Debug
                 if (IsKeyPressed(KEY_B)){
                     debugIsOn = !debugIsOn;
                 }
-            //Delta Time calc, normalized even further to Pixels Per Second
-                float deltaTime = GetFrameTime() * 60.0f;
-                float dt = GetFrameTime();
                 
-            //Updaters
+            //Updaters (render update system has to be called within BeginDrawing(), further down than the other updaters...)
+
+            //MANUAL SPAWN TESTING
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
+                }
+                if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+                    entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
+                }
 
                 //spawntimers
                 entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);
                 entity_FunctionTimer(entity_createDaBomb, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_dabomb, dt);
                 entity_FunctionTimer(entity_playerBoost, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
-                
-                cursor_Update(&cursorPosition);
-
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    //entity_createBIGCHEESE(&world, world_SnapPosToTile(cursorPosition));
-                    entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
-                }
-                if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-                    //entity_createWall(&world, world_SnapPosToTile(cursorPosition));
-                    //entity_createDaBomb(&world, world_SnapPosToTile(cursorPosition));
-                    entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
-                }
-
+        
+                //system updaters
                 lifeDurationSystem_Update(&world);
                 speedBuffSystem_Update(&world);
                 inputSystem_Update(&world);
@@ -93,7 +106,7 @@ int main(void){
 
                 BeginDrawing();
 
-                    ClearBackground(BEIGE);
+                    ClearBackground(pp_base.window_bg);
 
                 //Main Renderer
                     renderSystem_Draw(&world);
@@ -111,18 +124,18 @@ int main(void){
                     player_DebugShowHealth(&world, &player);
 
                 EndDrawing();
-                } 
+            } 
             break;
             case STATE_GAMEOVER: {
 
-                } 
+            } 
             break;
 
             default:
                 break;
         }
     }
-    
+
     textures_DInit();
     audio_DeInit();
     CloseWindow();

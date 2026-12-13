@@ -6,19 +6,23 @@ typedef enum {
     STATE_MENU,
     STATE_GAMEPLAY,
     STATE_GAMEOVER,
-} GameState;
-
-typedef struct {
-    GameState current;
-    GameState previous;
 } GameStateStatus;
 
-static inline void newGameState(GameStateStatus *gts, GameState newState){
+typedef struct {
+    GameStateStatus current;
+    GameStateStatus previous;
+} GameState;
+
+extern GameState Game;
+
+static inline void newGameState(GameState *gts, GameStateStatus newState){
     //GUARD
     if (gts->current == newState) {return;}
 
     gts->previous = gts->current;
     gts->current = newState;
 }
+
+void setStateToGame(void *dataInput);
 
 #endif
