@@ -2,11 +2,15 @@
 #define RENDER_SYSTEM_H
 
 #include "raylib.h"
+#include "UI.h"
 #include "transform_Component.h"
 #include "render_Component.h"
 #include "world.h"
 
-void renderSystem_Draw(const World *world);
+//forward declaration from UI.h
+typedef struct ProgramPalette ProgramPalette;
+
+void renderSystem_Draw(const World *world, const ProgramPalette *pal);
 //void renderSystem_Draw(const transform_Component *tc, const render_Component *rc);
 
 #endif

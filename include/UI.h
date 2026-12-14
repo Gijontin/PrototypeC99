@@ -23,7 +23,7 @@ typedef enum {
     THEME_ICE,
 } PP_THEME_ID;
 
-typedef struct {
+typedef struct ProgramPalette {
     Color window_bg;
     Color control_bg;
     Color field_bg;

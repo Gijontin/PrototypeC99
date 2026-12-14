@@ -61,7 +61,7 @@ int main(void){
             float dt = GetFrameTime();
     
         ui_cycleThemeIndex();
-        
+
     //GAME STATE MACHINE
         switch (Game.current){
             case STATE_MENU: {
@@ -111,7 +111,7 @@ int main(void){
                     ClearBackground(pp_Current->window_bg);
 
                 //Main Renderer
-                    renderSystem_Draw(&world);
+                    renderSystem_Draw(&world, pp_Current);
 
                 //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
                 if (debugIsOn) {
