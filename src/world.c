@@ -44,7 +44,8 @@ Entity world_CreateEntity(World *world) {
 
 bool world_DestroyEntity(World *world, Entity id) {
     if (id < MAX_ENTITIES && world->masks[id] != COMP_NONE) {
-        world->masks[id] = COMP_NONE;
+        world->masks[id] |= COMP_DEAD;
+        //world->masks[id] = COMP_NONE;
         return true;
     } else {
         return false;

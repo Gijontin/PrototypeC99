@@ -11,12 +11,11 @@
 #include "lifeDuration_Component.h"
 #include "speedBuff_Component.h"
 #include "render_Component.h"
+#include "activation_Component.h"
 
 #define MAX_ENTITIES 256
 
 typedef uint32_t Entity;
-
-
 /* 
 -- bit-shift:ade enum värden som agerar som flaggor för vilka components en entity har och inte har --
 
@@ -40,12 +39,18 @@ typedef enum {
     COMP_HEALTH = 1 << 7,
     COMP_LIFEDURATION = 1 << 8,
     COMP_SPEEDBUFF = 1 << 9,
+    COMP_ACTIVATION = 1 << 10,
 } componentMask;
 
 typedef struct {
     Entity A;
     Entity B;
 } collisionPair;
+
+typedef struct {
+    Entity self;
+    Entity activator;
+} activationPair;
 
 /*
 typedef struct World {} World;
@@ -67,11 +72,17 @@ typedef struct World {
     movement_Component movements[MAX_ENTITIES];
     health_Component healths[MAX_ENTITIES];
     triggerEffect_Component triggers[MAX_ENTITIES];
+    activation_Component activates[MAX_ENTITIES];
     speedBuff_Component speedbuffs[MAX_ENTITIES];
     lifeDuration_Component lifedurs[MAX_ENTITIES];
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...
     uint32_t masks[MAX_ENTITIES];
+
+    activationPair activePair[MAX_ENTITIES * 2];
+    Entity ActivationResolveList[MAX_ENTITIES];
+    int activationResolveCounter;
+
     uint32_t entityHighWaterCount;
     uint32_t collisionPairBuffer;
     uint32_t scoreTracker;

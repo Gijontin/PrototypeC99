@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "input_System.h"
 
 #define DIAG_MOVEMENT_NORMALIZATION 0.70710678f
@@ -30,9 +31,23 @@ Vector2 input_GetDirection(){
     
     return direction;
 }
-
+void input_ActivateUse(){
+    if (IsKeyPressed(KEY_E)){
+    /*
+    Need to decide how I wanna do this system, leaning towards a pulse from player input that activates valid (nearby collisions) and puts them into a list that gets sent
+    to the resolve System which should (in most cases) trigger their function pointer and then give 'em the COMP_DEAD mask....
+    */
+    }
+}
 bool isSprinting(){
     return IsKeyDown(KEY_LEFT_SHIFT);
+}
+
+void input_RequestActivate(World *world, int id) {
+    if (IsKeyPressed(KEY_E)) {
+        //printf("damn boi, I'm activated!\n"); //peak debugging practice
+        activation_request(id);
+    }
 }
 
 void spacebarLogic(World *world, uint32_t id){
@@ -67,7 +82,9 @@ void inputSystem_Update(World *world) {
         world->movements[i].direction = input_GetDirection();
         world->movements[i].speedMultiplier = isSprinting() ? 1.5f : 1.0f;
 
-        spacebarLogic(world, i);     
+        spacebarLogic(world, i);
+        
+        input_RequestActivate(world, i);
     }
 
 }

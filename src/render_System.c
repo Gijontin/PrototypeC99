@@ -30,8 +30,8 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
         switch (world->renders[i].type)
         {
         case RND_CIRCLE: {
-            dt_DrawCircle(dt_TransformToCircle(world, i), pal->highlight);
-            //dt_DrawCircle(dt_TransformToCircle(world, i), world->renders[i].color);
+            //dt_DrawCircle(dt_TransformToCircle(world, i), pal->highlight);
+            dt_DrawCircle(dt_TransformToCircle(world, i), world->renders[i].color);
         }
         break;
         case RND_REC: {

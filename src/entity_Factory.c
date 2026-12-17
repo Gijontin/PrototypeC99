@@ -145,7 +145,55 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->masks[cheese] = 
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER | COMP_TRIGGEREFFECT | COMP_LIFEDURATION;
 }
+void entity_createHeart(World *world, Vector2 position){
+    Entity heart = world_CreateEntity(world);
 
+    //TRANSFORM
+    world->transforms[heart] = (transform_Component) {
+        .position = position,
+        .size = TILESIZE,
+        .rotation = 0.0f,
+    };
+    //COLLISION
+    world->colliders[heart] = (collider_Component) {
+        .collisionBox = (Rectangle) {
+            world->transforms[heart].position.x,
+            world->transforms[heart].position.y,
+            world->transforms[heart].size.x,
+            world->transforms[heart].size.y,
+        },
+        .isImmovable = false,
+        .isTrigger = true,
+    };
+
+    world->activates[heart] = (activation_Component) {
+        .activationField = (Circle){
+            .center = 
+                {world->transforms[heart].position.x + (world->transforms[heart].size.x * 0.5f),
+                world->transforms[heart].position.y - (world->transforms[heart].size.y * 0.5f)},
+            .radiusSize = TILESIZE * 1.5f,
+        },
+        .canActivate = true,
+        .isActivated = false,
+        .function = &entity_activateHealthRestore,
+    };
+    //CREATE AN ACTIVATION COMPONENT, SIMILAR TO TRIGGER COMP BUT INSTEAD OF AUTO-TRIGGERING AN EFFECT UPON COLLISION
+    //IT REACTS TO AN ACTIVATION KEY IF PLAYER WITHIN ITS ACTIVATION FIELD
+    //ACTIVATION-FIELD (Circle or Rectangle) > FUNCTION POINTER FOR USE-EFFECT >
+    
+    //RENDER
+    world->renders[heart] = (render_Component) {
+        .color = RED,
+        .type = RND_CIRCLE,
+        .texture = NULL,
+        .isVisible = true,
+        .zIndex = 0,
+    };
+    //MASK
+    world->masks[heart] = 
+    COMP_TRANSFORM | COMP_COLLIDER | COMP_ACTIVATION | COMP_TRIGGEREFFECT | COMP_RENDER;
+
+}
 void entity_playerBoost(World *world, Vector2 position) {
     Entity boostR = world_CreateEntity(world);
 
@@ -295,7 +343,12 @@ void entity_FunctionTimer(void (*functionName)(World *, Vector2), World *w, Vect
         functionName(w, pos);
     }
 }
-
+void entity_activateHealthRestore(World *world, Entity self, Entity user) {
+    if (world_DestroyEntity(world, self)) {
+        world->healths[user].maxHealth += 1;
+        world->healths[user].health += 1;
+    }
+}
 void testFunctionBomb(World *world, Entity self, Entity other) {
     if (world_DestroyEntity(world, self)) {
         

@@ -83,7 +83,8 @@ int main(void){
 
             //MANUAL SPAWN TESTING
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
+                    //entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
+                    entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
                 }
                 if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
                     entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
@@ -98,6 +99,7 @@ int main(void){
                 lifeDurationSystem_Update(&world);
                 speedBuffSystem_Update(&world);
                 inputSystem_Update(&world);
+                activation_Updater(&world); //important to put after inputSystem
                 movementSystem_Update(&world, deltaTime);
                 collisionSystem_Update(&world);
                 resolveSystem_Update(&world);

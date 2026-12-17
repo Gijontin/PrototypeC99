@@ -5,10 +5,14 @@
 #include "audio.h"
 
 //Forwarding prototypes (located below resolveSystem_Update) - cuz C sure do love that sequential reading and I prefer them underneath... ;P
+static void resolveActivation(World *world);
 static void resolveTrigger(World *world, uint32_t a, uint32_t b);
 static void resolveTransform(World *world, Entity movable, Entity immovable);
 
 void resolveSystem_Update(World *world) {
+
+    //should self-check it's Guards...
+    resolveActivation(world);
 
     // Guard
     if (world->collisionPairBuffer < 1) {return;}
@@ -44,6 +48,26 @@ void resolveSystem_Update(World *world) {
 }
 
 //Helper functions to separate logic into more easily managable blocks:
+static void resolveActivation(World *world) {
+
+    if (world->activationResolveCounter < 1) {return;}
+
+    
+    for (int i = 0; i < world->activationResolveCounter; i++) {
+        
+        activationPair *ap = &world->activePair[i];
+
+        if ((world->masks[ap->self] & COMP_ACTIVATION) == COMP_ACTIVATION && (world->masks[ap->self] & COMP_DEAD) != COMP_DEAD) { //dead check prevents double triggering func
+
+            if (world->activates[ap->self].function != NULL) {
+                world->activates[ap->self].function(world, ap->self, ap->activator);
+                
+            }
+        }
+    }
+
+    world->activationResolveCounter = 0;
+}
 
 static void resolveTrigger(World *world, uint32_t a, uint32_t b) {
     if (world->colliders[a].isTrigger && world->colliders[b].isTrigger) {return;}

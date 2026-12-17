@@ -14,4 +14,5 @@ Circle dt_TransformToCircle(World *world, int id){
 
 void dt_DrawCircle(Circle c, Color color) {
     DrawCircleV(c.center, c.radiusSize, color);
+    DrawCircleLinesV(c.center, c.radiusSize, RAYWHITE);
 }
