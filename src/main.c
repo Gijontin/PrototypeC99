@@ -2,7 +2,7 @@
 #include "UI.h"
 
 //Run emcc in your project folder pointing to /c/raylib/raylib/src/libraylib.web.a
-#if defined(PLATFORM_WEB) //some weird pre-setup for emscripten - it's suppose to compile the game into some web html shit that can be put onto a webpage with JS...
+#if defined(PLATFORM_WEB) //some weird pre-setup for emscripten - it's suppose to compile the game into some web html (webassembly) shit that can be put onto a webpage with JS...
     #include <emscripten/emscripten.h>
 #endif
 /*
@@ -32,13 +32,8 @@ int main(void){
     audio_Init();
 
     //demo, UI elements
-    ui_InitUI();
-
-    //demo, game state (build into a init/handler system-function later...)
-    // GameStateStatus Game = {
-    //     .current = STATE_MENU,
-    //     .previous = STATE_NONE
-    // };
+    ui_InitUI(); //colour palettes init'd here
+    textures_proceduralGeneration(pp_Current);
 
     //demo, world and player starts
     World world = {0};
@@ -59,8 +54,12 @@ int main(void){
             float deltaTime = GetFrameTime() * 60.0f;
         //Regular Delta Time
             float dt = GetFrameTime();
-    
-        ui_cycleThemeIndex();
+
+        //palette-swap
+            if (IsKeyPressed(KEY_RIGHT)){
+                ui_cycleThemeIndex();
+                textures_RebakeRenderPalette(pp_Current);
+            }    
 
     //GAME STATE MACHINE
         switch (Game.current){
@@ -89,6 +88,7 @@ int main(void){
                 if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
                     entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
                 }
+
 
                 //spawntimers
                 entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);

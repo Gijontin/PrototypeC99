@@ -11,8 +11,7 @@ static void resolveTransform(World *world, Entity movable, Entity immovable);
 
 void resolveSystem_Update(World *world) {
 
-    //should self-check it's Guards...
-    resolveActivation(world);
+    resolveActivation(world); //has built-in return; guards
 
     // Guard
     if (world->collisionPairBuffer < 1) {return;}
