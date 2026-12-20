@@ -17,4 +17,11 @@ void textures_RebakeRenderPalette(const ProgramPalette *pal);
 void textures_Init();
 void textures_DInit();
 
+void textures_DrawSword(const ProgramPalette *pal);
+void textures_DrawWall(const ProgramPalette *pal);
+void textures_DrawBomb(const ProgramPalette *pal);
+void textures_DrawCheese(const ProgramPalette *pal);
+void textures_DrawPotion(const ProgramPalette *pal);
+void textures_DrawKeith(const ProgramPalette *pal);
+
 #endif
