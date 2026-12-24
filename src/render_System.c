@@ -41,7 +41,7 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
             DrawTexturePro(
                 PG_canvas.texture,
                 (Rectangle){
-                    0,
+                    0 * TILESIZE,
                     0,
                     TILESIZE,
                     -TILESIZE
@@ -55,37 +55,6 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
                 0.0f,
                 WHITE
             );
-            //---------------------------------
-            // DrawRectanglePro((Rectangle){
-            //     world->transforms[i].position.x,
-            //     world->transforms[i].position.y,
-            //     world->transforms[i].size.x,
-            //     world->transforms[i].size.y},
-            //     (Vector2){0.0f, world->transforms[i].size.y},
-            //     world->transforms[i].rotation,
-            //     pal->shadow);
-            // //TOP TRIANGLE (HIGHLIGHT) //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            // DrawTriangle( //raylib draws triangle counter-clockwise that's why it's fucked like this for the top (downward pointing) triangle...
-            //     (Vector2){world->transforms[i].position.x, world->transforms[i].position.y - world->transforms[i].size.y},                              //top-left
-            //     (Vector2){world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f),world->transforms[i].position.y - (world->transforms[i].size.y * 0.5f)}, //bottom-center
-            //     (Vector2){world->transforms[i].position.x + world->transforms[i].size.x, world->transforms[i].position.y - world->transforms[i].size.y},         //top-right
-            //     pal->midlight
-            // );
-            // //RIGHT SIDE TRIANGLE //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            // DrawTriangle(
-            //     (Vector2){world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f), world->transforms[i].position.y - (world->transforms[i].size.y * 0.5f)},//center
-            //     (Vector2){world->transforms[i].position.x + world->transforms[i].size.x, world->transforms[i].position.y},//bottom-right
-            //     (Vector2){world->transforms[i].position.x + world->transforms[i].size.x, world->transforms[i].position.y - world->transforms[i].size.y},//top-right
-            //     pal->control_bg
-            // );
-            // //BOTTOM TRIANGLE (SHADOW) //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            // DrawTriangle(
-            //     (Vector2){world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f), world->transforms[i].position.y - (world->transforms[i].size.y * 0.5f)},
-            //     world->transforms[i].position,
-            //     (Vector2){world->transforms[i].position.x + world->transforms[i].size.x, world->transforms[i].position.y},
-            //     pal->darkshadow
-            // );
-
         }
         break;
         case RND_SPRITE: {
@@ -108,33 +77,29 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
             );
         }
         break;
-        
+        case RND_PGT: {
+            DrawTexturePro(
+                PG_canvas.texture,
+                (Rectangle){
+                    world->renders[i].pgt_Enum * TILESIZE,
+                    0,
+                    TILESIZE,
+                    -TILESIZE
+                },
+                (Rectangle){
+                world->transforms[i].position.x,
+                world->transforms[i].position.y,
+                world->transforms[i].size.x,
+                world->transforms[i].size.y},
+                (Vector2){0.0f, TILESIZE},
+                0.0f,
+                WHITE
+            );
+        }
+        break;
         default:
             break;
         }
     }
 
 }
-/* void renderSystem_Draw(const transform_Component *tc, const render_Component *rc) {
-    
-    if (!rc->isVisible) {return;}
-
-    switch (rc->type)
-    {
-    case RND_CIRCLE: {
-
-    }
-    break;
-    case RND_REC: {
-        DrawRectanglePro((Rectangle){tc->position.x, tc->position.y, tc->size.x, tc->size.y}, (Vector2){0.0f, tc->size.y} ,tc->rotation, rc->color);
-    }
-    break;
-    case RND_SPRITE: {
-
-    }
-    break;
-    
-    default:
-        break;
-    }
-} */

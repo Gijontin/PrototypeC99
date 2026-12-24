@@ -1,4 +1,5 @@
 #include "textures.h"
+#include "UI.h"
 
 Texture2D t2d_cheese;
 Texture2D t2d_speedBuff;
@@ -7,66 +8,62 @@ Texture2D t2d_daBomb;
 RenderTexture2D PG_canvas;
 
 //prototype declarations:
-void textures_DrawSword(const ProgramPalette *pal);
-void textures_DrawWall(const ProgramPalette *pal);
-void textures_DrawBomb(const ProgramPalette *pal);
-void textures_DrawCheese(const ProgramPalette *pal);
-void textures_DrawPotion(const ProgramPalette *pal);
-void textures_DrawKeith(const ProgramPalette *pal);
+void textures_DrawSword(int col, const ProgramPalette *pal);
+void textures_DrawWall(int col, const ProgramPalette *pal);
+void textures_DrawBomb(int col, const ProgramPalette *pal);
+void textures_DrawCheese(int col, const ProgramPalette *pal);
+void textures_DrawPotion(int col, const ProgramPalette *pal);
+void textures_DrawKeith(int col, const ProgramPalette *pal);
+void textures_DrawSpeedBoots(int col, const ProgramPalette *pal);
+
+//static const should make it read-only
+static const procedurallyGeneratedTexture TileTextureFn[] = {
+    textures_DrawWall,
+    textures_DrawSword,
+    textures_DrawBomb,
+    textures_DrawCheese,
+    textures_DrawPotion,
+    textures_DrawKeith,
+    textures_DrawSpeedBoots,
+};
 
 void textures_proceduralGeneration(const ProgramPalette *pal){
     Vector2 pos = {0.0f, (float)TILESIZE};
     Vector2 size = {(float)TILESIZE, (float)TILESIZE};
-    PG_canvas = LoadRenderTexture(TILESIZE, TILESIZE); //reserves memory for a canvas in the GPUs VRAM, use it to produce a rendertexture2d struct
+    int safeCol = (sizeof(TileTextureFn) / sizeof(TileTextureFn[0]));
+    PG_canvas = LoadRenderTexture(TILESIZE * safeCol, TILESIZE); //note: width determined by the element-size of fnptr array "TileTextureFn"
+
+    /*
+    Assmuming 64px tilesize:
+    2D arrays best suited for any PC from 2010 or older | a long 1D array is riskier when it comes to textures on the GPU's VRAM...
+
+    - I can do a 16x16 tile grid and most PCs as old as from 2002 should handle it
+
+    - 32x32 and PCs a bit younger 2005-2010 should be able to do it (DirectX 9.0 and/or OpenGL 2.0)
+
+    */
 
     BeginTextureMode(PG_canvas); //input whatever canvas I wanna use
     //anything I draw here gets rendered to the canvas during run-time
     ClearBackground(BLANK);
-        // textures_DrawSword(pal);
-        // textures_DrawWall(pal);
-        // textures_DrawBomb(pal);
-        // textures_DrawCheese(pal);
-        // textures_DrawPotion(pal);
-        textures_DrawKeith(pal);
+    for (int i = 0; i < safeCol; i++) {
+        TileTextureFn[i](i * TILESIZE, pal);
+    }
     EndTextureMode();
 }
 
 void textures_RebakeRenderPalette(const ProgramPalette *pal){
     Vector2 pos = {0.0f, (float)TILESIZE};
     Vector2 size = {(float)TILESIZE, (float)TILESIZE};
+    int safeCol = (sizeof(TileTextureFn) / sizeof(TileTextureFn[0]));
 
     BeginTextureMode(PG_canvas); //input whatever canvas I wanna use
     //anything I draw here gets rendered to the canvas during run-time
     ClearBackground(BLANK);
-            DrawRectanglePro((Rectangle){
-                0,
-                TILESIZE,
-                TILESIZE,
-                TILESIZE},
-                (Vector2){0.0f, TILESIZE},
-                0.0f,
-                pal->shadow);
-            //TOP TRIANGLE (HIGHLIGHT) //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            DrawTriangle( //raylib draws triangle counter-clockwise that's why it's fucked like this for the top (downward pointing) triangle...
-                (Vector2){pos.x, pos.y - size.y},                              //top-left
-                (Vector2){pos.x + (size.x * 0.5f), pos.y - (size.y * 0.5f)}, //bottom-center
-                (Vector2){pos.x + size.x, pos.y - size.y},         //top-right
-                pal->midlight
-            );
-            //RIGHT SIDE TRIANGLE //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            DrawTriangle(
-                (Vector2){pos.x + (size.x * 0.5f), pos.y - (size.y * 0.5f)},//center
-                (Vector2){pos.x + size.x, pos.y},//bottom-right
-                (Vector2){pos.x + size.x, pos.y - size.y},//top-right
-                pal->control_bg
-            );
-            //BOTTOM TRIANGLE (SHADOW) //Raylib's Order: Top (pointy tip) / Bottom-Left / Bottom-right
-            DrawTriangle(
-                (Vector2){pos.x + (size.x * 0.5f), pos.y - (size.y * 0.5f)},
-                pos,
-                (Vector2){pos.x + size.x, pos.y},
-                pal->darkshadow
-            );
+    for (int i = 0; i < safeCol; i++) {
+        TileTextureFn[i](i * TILESIZE, pal);
+    }
+
     EndTextureMode();
 }
 
@@ -83,9 +80,9 @@ void textures_DInit() {
     UnloadRenderTexture(PG_canvas);
 }
 
-void textures_DrawSword(const ProgramPalette *pal) {
+void textures_DrawSword(int col, const ProgramPalette *pal) {
 // GOOGLE LLM: x, y = top-left corner of the 64x64 icon bounding box; c = silhouette color
-    float x = 0.0f, y = 0.0f;
+    float x = col, y = 0.0f;
     Color c = BLACK;
     float s = (float)TILESIZE / 64.0f;
 
@@ -102,8 +99,8 @@ void textures_DrawSword(const ProgramPalette *pal) {
     DrawRectanglePro((Rectangle){ x + 13.0f * s, y + 51.0f * s, 12.0f * s, 5.0f * s }, (Vector2){ 6.0f * s, 2.5f * s }, -45.0f, BROWN);
     DrawCircleV((Vector2){ x + 8.0f * s, y + 56.0f * s }, 4.5f * s, GOLD);
 }
-void textures_DrawWall(const ProgramPalette *pal) {
-    Vector2 pos = {0.0f, (float)TILESIZE};
+void textures_DrawWall(int col, const ProgramPalette *pal) {
+    Vector2 pos = {col, (float)TILESIZE};
     Vector2 size = {(float)TILESIZE, (float)TILESIZE};
     //LEFT TRIANGLE
     DrawTriangle(
@@ -134,8 +131,8 @@ void textures_DrawWall(const ProgramPalette *pal) {
         pal->darkshadow
     );
 }
-void textures_DrawBomb(const ProgramPalette *pal) {
-    float x = 0.0f, y = 0.0f;
+void textures_DrawBomb(int col, const ProgramPalette *pal) {
+    float x = col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;
 
     // Bomb body (dark iron circle shifted slightly bottom-left to make room for fuse)
@@ -156,8 +153,8 @@ void textures_DrawBomb(const ProgramPalette *pal) {
     DrawPoly((Vector2){ x + 56.0f * s, y + 15.0f * s }, 4, 6.0f * s, 0.0f, ORANGE);
     DrawCircleV((Vector2){ x + 56.0f * s, y + 15.0f * s }, 2.5f * s, YELLOW);
 }
-void textures_DrawCheese(const ProgramPalette *pal) {
-    float x = 0.0f, y = 0.0f;
+void textures_DrawCheese(int col, const ProgramPalette *pal) {
+    float x = col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;
 
     Color cTop  = (Color){ 255, 224, 65, 255 };   // Bright yellow top face
@@ -196,8 +193,8 @@ void textures_DrawCheese(const ProgramPalette *pal) {
     DrawEllipse((int)(x + 20.0f * s), (int)(y + 36.0f * s), 3.0f * s, 3.5f * s, cHole);
     DrawCircleV((Vector2){ x + 46.0f * s, y + 42.0f * s }, 2.0f * s, cHole);
 }
-void textures_DrawPotion(const ProgramPalette *pal) {
-    float x = 0.0f, y = 0.0f;
+void textures_DrawPotion(int col, const ProgramPalette *pal) {
+    float x = col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;
 
     Color cGlass   = (Color){ 175, 215, 235, 190 };  // Translucent pale-blue glass
@@ -232,55 +229,100 @@ void textures_DrawPotion(const ProgramPalette *pal) {
     DrawCircleSector((Vector2){ x + 27.0f * s, y + 35.0f * s }, 10.0f * s, 195.0f, 250.0f, 12, cRim);
     DrawCircleV((Vector2){ x + 25.0f * s, y + 32.0f * s }, 2.2f * s, WHITE);
 }
-void textures_DrawKeith(const ProgramPalette *pal) {
-float x = 0.0f, y = 0.0f;
-float s = (float)TILESIZE / 64.0f;
+void textures_DrawKeith(int col, const ProgramPalette *pal) {
+    float x = col, y = 0.0f;
+    float s = (float)TILESIZE / 64.0f;
 
-Color cFur     = (Color){ 135, 125, 115, 255 };  // Scruffy gray-brown fur
-Color cFurDark = (Color){ 95, 88, 80, 255 };     // Shaded fur / scruff patches
-Color cPink    = (Color){ 235, 155, 165, 255 };  // Tail, ears, nose, and front paw
-Color cBandage = (Color){ 235, 230, 215, 255 };  // Bandage on the missing hind leg
+    Color cFur     = (Color){ 135, 125, 115, 255 };  // Scruffy gray-brown fur
+    Color cFurDark = (Color){ 95, 88, 80, 255 };     // Shaded fur / scruff patches
+    Color cPink    = (Color){ 235, 155, 165, 255 };  // Tail, ears, nose, and front paw
+    Color cBandage = (Color){ 235, 230, 215, 255 };  // Bandage on the missing hind leg
 
-// Long segmented rat tail curving up on the left
-DrawLineEx((Vector2){ x + 16.0f * s, y + 46.0f * s }, (Vector2){ x + 7.0f * s, y + 41.0f * s }, 3.0f * s, cPink);
-DrawLineEx((Vector2){ x + 7.0f * s, y + 41.0f * s }, (Vector2){ x + 5.0f * s, y + 31.0f * s }, 2.2f * s, cPink);
-DrawLineEx((Vector2){ x + 5.0f * s, y + 31.0f * s }, (Vector2){ x + 10.0f * s, y + 23.0f * s }, 1.5f * s, cPink);
+    // Long segmented rat tail curving up on the left
+    DrawLineEx((Vector2){ x + 16.0f * s, y + 46.0f * s }, (Vector2){ x + 7.0f * s, y + 41.0f * s }, 3.0f * s, cPink);
+    DrawLineEx((Vector2){ x + 7.0f * s, y + 41.0f * s }, (Vector2){ x + 5.0f * s, y + 31.0f * s }, 2.2f * s, cPink);
+    DrawLineEx((Vector2){ x + 5.0f * s, y + 31.0f * s }, (Vector2){ x + 10.0f * s, y + 23.0f * s }, 1.5f * s, cPink);
 
-// Back ear (behind head)
-DrawCircleV((Vector2){ x + 36.0f * s, y + 22.0f * s }, 5.5f * s, cFurDark);
-DrawCircleV((Vector2){ x + 36.5f * s, y + 22.5f * s }, 3.2f * s, cPink);
+    // Back ear (behind head)
+    DrawCircleV((Vector2){ x + 36.0f * s, y + 22.0f * s }, 5.5f * s, cFurDark);
+    DrawCircleV((Vector2){ x + 36.5f * s, y + 22.5f * s }, 3.2f * s, cPink);
 
-// Chonky, pear-shaped obese rat body
-DrawEllipse((int)(x + 28.0f * s), (int)(y + 40.0f * s), 15.0f * s, 13.0f * s, cFur);
-DrawCircleV((Vector2){ x + 23.0f * s, y + 43.0f * s }, 11.0f * s, cFur);
+    // Chonky, pear-shaped obese rat body
+    DrawEllipse((int)(x + 28.0f * s), (int)(y + 40.0f * s), 15.0f * s, 13.0f * s, cFur);
+    DrawCircleV((Vector2){ x + 23.0f * s, y + 43.0f * s }, 11.0f * s, cFur);
 
-// Scruffy/patchy fur spots
-DrawCircleV((Vector2){ x + 21.0f * s, y + 35.0f * s }, 3.5f * s, cFurDark);
-DrawCircleV((Vector2){ x + 31.0f * s, y + 45.0f * s }, 3.0f * s, cFurDark);
+    // Scruffy/patchy fur spots
+    DrawCircleV((Vector2){ x + 21.0f * s, y + 35.0f * s }, 3.5f * s, cFurDark);
+    DrawCircleV((Vector2){ x + 31.0f * s, y + 45.0f * s }, 3.0f * s, cFurDark);
 
-// Pointy snout & head facing right
-DrawTriangle(
-    (Vector2){ x + 57.0f * s, y + 35.0f * s },  // Nose tip
-    (Vector2){ x + 37.0f * s, y + 24.0f * s },  // Top of head
-    (Vector2){ x + 37.0f * s, y + 42.0f * s },  // Chin/jaw
-    cFur
-);
+    // Pointy snout & head facing right
+    DrawTriangle(
+        (Vector2){ x + 57.0f * s, y + 35.0f * s },  // Nose tip
+        (Vector2){ x + 37.0f * s, y + 24.0f * s },  // Top of head
+        (Vector2){ x + 37.0f * s, y + 42.0f * s },  // Chin/jaw
+        cFur
+    );
 
-// Front ear (in foreground)
-DrawCircleV((Vector2){ x + 32.0f * s, y + 24.0f * s }, 6.0f * s, cFur);
-DrawCircleV((Vector2){ x + 32.5f * s, y + 24.5f * s }, 3.5f * s, cPink);
+    // Front ear (in foreground)
+    DrawCircleV((Vector2){ x + 32.0f * s, y + 24.0f * s }, 6.0f * s, cFur);
+    DrawCircleV((Vector2){ x + 32.5f * s, y + 24.5f * s }, 3.5f * s, cPink);
 
-// Pink nose, beady red-pink eye, and whiskers
-DrawCircleV((Vector2){ x + 57.5f * s, y + 35.0f * s }, 2.2f * s, cPink);
-DrawCircleV((Vector2){ x + 44.0f * s, y + 31.0f * s }, 2.0f * s, (Color){ 210, 45, 65, 255 });
-DrawLineEx((Vector2){ x + 53.0f * s, y + 37.0f * s }, (Vector2){ x + 61.0f * s, y + 34.0f * s }, 1.0f * s, LIGHTGRAY);
-DrawLineEx((Vector2){ x + 53.0f * s, y + 38.0f * s }, (Vector2){ x + 60.0f * s, y + 40.0f * s }, 1.0f * s, LIGHTGRAY);
+    // Pink nose, beady red-pink eye, and whiskers
+    DrawCircleV((Vector2){ x + 57.5f * s, y + 35.0f * s }, 2.2f * s, cPink);
+    DrawCircleV((Vector2){ x + 44.0f * s, y + 31.0f * s }, 2.0f * s, (Color){ 210, 45, 65, 255 });
+    DrawLineEx((Vector2){ x + 53.0f * s, y + 37.0f * s }, (Vector2){ x + 61.0f * s, y + 34.0f * s }, 1.0f * s, LIGHTGRAY);
+    DrawLineEx((Vector2){ x + 53.0f * s, y + 38.0f * s }, (Vector2){ x + 60.0f * s, y + 40.0f * s }, 1.0f * s, LIGHTGRAY);
 
-// Front paw resting forward
-DrawEllipse((int)(x + 41.0f * s), (int)(y + 51.0f * s), 4.5f * s, 2.5f * s, cPink);
+    // Front paw resting forward
+    DrawEllipse((int)(x + 41.0f * s), (int)(y + 51.0f * s), 4.5f * s, 2.5f * s, cPink);
 
-// Missing hind leg: short bandaged stump where the back foot should be
-DrawRectanglePro((Rectangle){ x + 19.0f * s, y + 50.0f * s, 6.0f * s, 5.0f * s }, (Vector2){ 3.0f * s, 2.5f * s }, 20.0f, cBandage);
-DrawLineEx((Vector2){ x + 16.5f * s, y + 51.5f * s }, (Vector2){ x + 21.5f * s, y + 49.5f * s }, 1.2f * s, (Color){ 185, 65, 65, 255 });
+    // Missing hind leg: short bandaged stump where the back foot should be
+    DrawRectanglePro((Rectangle){ x + 19.0f * s, y + 50.0f * s, 6.0f * s, 5.0f * s }, (Vector2){ 3.0f * s, 2.5f * s }, 20.0f, cBandage);
+    DrawLineEx((Vector2){ x + 16.5f * s, y + 51.5f * s }, (Vector2){ x + 21.5f * s, y + 49.5f * s }, 1.2f * s, (Color){ 185, 65, 65, 255 });
+}
+void textures_DrawSpeedBoots(int col, const ProgramPalette *pal) {
 
+    float x = (float)col, y = 0.0f;
+    float s = (float)TILESIZE / 64.0f;
+
+    // Boot colors (swap with pal->... fields if desired)
+    Color bootMain = (Color){ 160, 82, 45, 255 };   // Saddle brown leather
+    Color bootDark = (Color){ 110, 50, 25, 255 };   // Sole & cuff shadow
+    Color wingMain = RAYWHITE;
+    Color wingTip  = SKYBLUE;
+
+    // 1. Boot Shaft & Cuff
+    DrawRectangleRounded((Rectangle){ x + 22.0f * s, y + 18.0f * s, 16.0f * s, 28.0f * s }, 0.2f, 4, bootMain);
+    DrawRectangleRounded((Rectangle){ x + 20.0f * s, y + 16.0f * s, 20.0f * s, 6.0f * s }, 0.3f, 4, bootDark);
+
+    // 2. Boot Foot & Rounded Toe
+    DrawRectangleRounded((Rectangle){ x + 22.0f * s, y + 38.0f * s, 28.0f * s, 12.0f * s }, 0.3f, 4, bootMain);
+    DrawCircleV((Vector2){ x + 50.0f * s, y + 44.0f * s }, 6.0f * s, bootMain);
+
+    // 3. Boot Sole & Heel
+    DrawRectangleRounded((Rectangle){ x + 21.0f * s, y + 48.0f * s, 33.0f * s, 4.0f * s }, 0.4f, 4, bootDark);
+    DrawRectangle((int)(x + 22.0f * s), (int)(y + 46.0f * s), (int)(9.0f * s), (int)(6.0f * s), bootDark);
+
+    // 4. Wing (3 swept feathers pointing top-left, counter-clockwise winding)
+    // Top feather
+    DrawTriangle(
+        (Vector2){ x + 26.0f * s, y + 26.0f * s },
+        (Vector2){ x + 6.0f * s,  y + 12.0f * s },
+        (Vector2){ x + 22.0f * s, y + 32.0f * s },
+        wingTip
+    );
+    // Middle feather
+    DrawTriangle(
+        (Vector2){ x + 26.0f * s, y + 28.0f * s },
+        (Vector2){ x + 8.0f * s,  y + 22.0f * s },
+        (Vector2){ x + 23.0f * s, y + 36.0f * s },
+        wingMain
+    );
+    // Bottom feather
+    DrawTriangle(
+        (Vector2){ x + 26.0f * s, y + 32.0f * s },
+        (Vector2){ x + 12.0f * s, y + 32.0f * s },
+        (Vector2){ x + 24.0f * s, y + 40.0f * s },
+        wingTip
+    );
 }

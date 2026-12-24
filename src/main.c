@@ -86,14 +86,14 @@ int main(void){
                     entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
                 }
                 if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-                    entity_playerBoost(&world, world_SnapPosToTile(cursorPosition));
+                    entity_Potion(&world, world_SnapPosToTile(cursorPosition));
                 }
 
 
                 //spawntimers
                 entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);
                 entity_FunctionTimer(entity_createDaBomb, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_dabomb, dt);
-                entity_FunctionTimer(entity_playerBoost, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
+                entity_FunctionTimer(entity_Potion, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
         
                 //system updaters
                 lifeDurationSystem_Update(&world);

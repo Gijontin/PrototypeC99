@@ -36,7 +36,8 @@ void entity_createWall(World *world, Vector2 position) {
         world->renders[wall] = (render_Component) {
             .color = RED,
             .isVisible = true,
-            .type = RND_REC,
+            .type = RND_PGT,
+            .pgt_Enum = PGT_WALL,
             .texture = NULL,
             .zIndex = 0,
             };
@@ -91,14 +92,17 @@ void entity_createDaBomb(World *world, Vector2 position) {
             .isImmovable = false,
             .isTrigger = true,
             };
+    //TRIGGER EFFECT
         world->triggers[bomb] = (triggerEffect_Component) {
             .triggerCallback = &testFunctionBomb,
             .soundEffect = &bomb_explosion,
         };
+    //RENDER COMP
         world->renders[bomb] = (render_Component) {
             .color = BLACK,
             .isVisible = true,
-            .type = RND_SPRITE,
+            .type = RND_PGT,
+            .pgt_Enum = PGT_BOMB,
             .texture = &t2d_daBomb,
             .zIndex = 0,
             };
@@ -137,7 +141,8 @@ void entity_createBIGCHEESE(World *world, Vector2 position) {
         world->renders[cheese] = (render_Component) {
             .color = YELLOW,
             .isVisible = true,
-            .type = RND_SPRITE,
+            .type = RND_PGT,
+            .pgt_Enum = PGT_CHEESE,
             .texture = &t2d_cheese,
             .zIndex = 0,
             };
@@ -151,7 +156,7 @@ void entity_createHeart(World *world, Vector2 position){
     //TRANSFORM
     world->transforms[heart] = (transform_Component) {
         .position = position,
-        .size = TILESIZE,
+        .size = {TILESIZE, TILESIZE},
         .rotation = 0.0f,
     };
     //COLLISION
@@ -184,51 +189,54 @@ void entity_createHeart(World *world, Vector2 position){
     //RENDER
     world->renders[heart] = (render_Component) {
         .color = RED,
-        .type = RND_CIRCLE,
+        .type = RND_PGT,
+        .pgt_Enum = PGT_POTION,
         .texture = NULL,
         .isVisible = true,
         .zIndex = 0,
     };
     //MASK
     world->masks[heart] = 
-    COMP_TRANSFORM | COMP_COLLIDER | COMP_ACTIVATION | COMP_TRIGGEREFFECT | COMP_RENDER;
+    COMP_TRANSFORM /* | COMP_COLLIDER */ | COMP_ACTIVATION /* | COMP_TRIGGEREFFECT */ | COMP_RENDER;
 
 }
-void entity_playerBoost(World *world, Vector2 position) {
-    Entity boostR = world_CreateEntity(world);
+void entity_Potion(World *world, Vector2 position) {
+    Entity potion = world_CreateEntity(world);
 
     //TRANSFORM
-    world->transforms[boostR] = (transform_Component){
+    world->transforms[potion] = (transform_Component){
         .position = position,
         .rotation = 0.0f,
         .size = {TILESIZE, TILESIZE},
     };
     //COLLIDE
-    world->colliders[boostR] = (collider_Component) {
+    world->colliders[potion] = (collider_Component) {
         .collisionBox = (Rectangle){
-                world->transforms[boostR].position.x,
-                world->transforms[boostR].position.y,
-                world->transforms[boostR].size.x,
-                world->transforms[boostR].size.y,
+                world->transforms[potion].position.x,
+                world->transforms[potion].position.y,
+                world->transforms[potion].size.x,
+                world->transforms[potion].size.y,
             },
         .isImmovable = false,
         .isTrigger = true,
         };
     //TRIGGER
-    world->triggers[boostR] = (triggerEffect_Component){
+    world->triggers[potion] = (triggerEffect_Component){
         .triggerCallback = &test_applyBuff,
         .soundEffect = &pop,
     };
     //RENDER
-    world->renders[boostR] = (render_Component){
-        .type = RND_SPRITE,
-        .texture = &t2d_speedBuff,
+    world->renders[potion] = (render_Component){
+        //.type = RND_SPRITE,
+        //.texture = &t2d_speedBuff,
+        .type = RND_PGT,
+        .pgt_Enum = PGT_SPEEDBOOTS,
         .isVisible = true,
         .zIndex = 0,
         .color = GREEN,
     };
     //MASKS
-    world->masks[boostR] =
+    world->masks[potion] =
     COMP_TRANSFORM | COMP_COLLIDER | COMP_TRIGGEREFFECT | COMP_RENDER;
 }
 void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition) {

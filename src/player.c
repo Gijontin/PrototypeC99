@@ -43,7 +43,8 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
         world->renders[*player] = (render_Component) {
             .color = BLUE,
             .isVisible = true,
-            .type = RND_REC,
+            .type = RND_PGT,
+            .pgt_Enum = PGT_KEITH,
             .texture = NULL,
             .zIndex = 0,
             };

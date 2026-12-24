@@ -2,10 +2,22 @@
 #define TEXTURES_H
 
 #include "raylib.h"
-#include "UI.h"
+
 
 //forward declaration to solve header circular dependancies...
 typedef struct ProgramPalette ProgramPalette;
+
+typedef void (*procedurallyGeneratedTexture)(int col, const ProgramPalette *pal);
+
+typedef enum ProceduralTextureEnum { //must align with the order I assign functions to the array
+    PGT_WALL,
+    PGT_SWORD,
+    PGT_BOMB,
+    PGT_CHEESE,
+    PGT_POTION,
+    PGT_KEITH,
+    PGT_SPEEDBOOTS,
+} ProceduralTextureEnum;
 
 extern RenderTexture2D PG_canvas;
 extern Texture2D t2d_cheese;
@@ -17,11 +29,12 @@ void textures_RebakeRenderPalette(const ProgramPalette *pal);
 void textures_Init();
 void textures_DInit();
 
-void textures_DrawSword(const ProgramPalette *pal);
-void textures_DrawWall(const ProgramPalette *pal);
-void textures_DrawBomb(const ProgramPalette *pal);
-void textures_DrawCheese(const ProgramPalette *pal);
-void textures_DrawPotion(const ProgramPalette *pal);
-void textures_DrawKeith(const ProgramPalette *pal);
+void textures_DrawSword(int col, const ProgramPalette *pal);
+void textures_DrawWall(int col, const ProgramPalette *pal);
+void textures_DrawBomb(int col, const ProgramPalette *pal);
+void textures_DrawCheese(int col, const ProgramPalette *pal);
+void textures_DrawPotion(int col, const ProgramPalette *pal);
+void textures_DrawKeith(int col, const ProgramPalette *pal);
+void textures_DrawSpeedBoots(int col, const ProgramPalette *pal);
 
 #endif
