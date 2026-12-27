@@ -9,6 +9,9 @@
 *.pdb
 *.ilk
 
+# WEB BUILD folder
+web_build/
+
 # Private / Third-party game assets
 assets/
 

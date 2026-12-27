@@ -52,6 +52,11 @@ typedef struct {
     Entity activator;
 } activationPair;
 
+typedef struct {
+    uint16_t ground[MAX_COLS * MAX_ROWS]; //layer 0, bottom-most - like grass tiles and or dirt etc, everything's gonna render on top of it...
+    //there is no layer 1 yet, technically most entities are gonna live here without needing the actual array to do so...
+    uint16_t overhead[MAX_COLS * MAX_ROWS]; //layer 2, stuff that's always gonna be on top of overlapping, like UI and/or treecrowns, top of buildings etc
+} TileGrid;
 /*
 typedef struct World {} World;
 

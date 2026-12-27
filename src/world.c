@@ -75,7 +75,7 @@ void world_CubeWallFloorSpawner(World *world) {
         if (entity >= MAX_ENTITIES) {break;}
 
         world->transforms[entity] = (transform_Component) {
-            .position = {0 + (i * TILESIZE), SCREENHEIGHT},
+            .position = {0 + (i * TILESIZE), (SCREENHEIGHT / TILESIZE) * TILESIZE},
             .size = {TILESIZE, TILESIZE},
             .rotation = 0.0f
         };

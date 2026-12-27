@@ -9,14 +9,18 @@ typedef struct ProgramPalette ProgramPalette;
 
 typedef void (*procedurallyGeneratedTexture)(int col, const ProgramPalette *pal);
 
-typedef enum ProceduralTextureEnum { //must align with the order I assign functions to the array
+typedef enum ProceduralTextureEnum { //must align with the order I assign functions to "procedurallyGeneratedTexture TileTextureFn[]"
     PGT_WALL,
     PGT_SWORD,
+    PGT_AXE,
     PGT_BOMB,
+    PGT_ARROW,
     PGT_CHEESE,
     PGT_POTION,
     PGT_KEITH,
     PGT_SPEEDBOOTS,
+    PGT_MALECHAR,
+    PGT_FEMALECHAR,
 } ProceduralTextureEnum;
 
 extern RenderTexture2D PG_canvas;
@@ -36,5 +40,9 @@ void textures_DrawCheese(int col, const ProgramPalette *pal);
 void textures_DrawPotion(int col, const ProgramPalette *pal);
 void textures_DrawKeith(int col, const ProgramPalette *pal);
 void textures_DrawSpeedBoots(int col, const ProgramPalette *pal);
+void textures_DrawMaleCharacter(int col, const ProgramPalette *pal);
+void textures_DrawFemaleCharacter(int col, const ProgramPalette *pal);
+void textures_DrawAxe(int col, const ProgramPalette *pal);
+void textures_DrawArrow(int col, const ProgramPalette *pal);
 
 #endif

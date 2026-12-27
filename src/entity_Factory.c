@@ -244,8 +244,8 @@ void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targ
     //TRANSFORM
     world->transforms[projectile] = (transform_Component) {
         .position = shooterposition,
-        .size = {10, 10},
-        .rotation = 0.0f,
+        .size = {(TILESIZE * 0.5f), (TILESIZE * 0.5f)},
+        .rotation = 0.0f, //upwardsfacing renders points to the right 
     };
     //MOVEMENT
     world->movements[projectile] = (movement_Component) {
@@ -275,6 +275,9 @@ void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targ
             world->movements[projectile].angle.y = 0.0f;
         }
 
+        //rotation för render_System's vinkling... (den antar att något är höger pekande så addera först 90 grader för en pil som är renderad att peka upp...)
+        world->transforms[projectile].rotation = (atan2f(deltaY, deltaX) * RAD2DEG) + 90;
+
     //COLLIDE
     world->colliders[projectile] = (collider_Component) {
         .collisionBox = (Rectangle) {
@@ -295,7 +298,8 @@ void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targ
     world->renders[projectile] = (render_Component) {
         .color = GREEN,
         .isVisible = true,
-        .type = RND_CIRCLE,
+        .type = RND_PGT,
+        .pgt_Enum = PGT_ARROW,
         .texture = NULL,
         .zIndex = 0,
     };
@@ -310,7 +314,7 @@ void entity_buildWalls(World *world) {
     }
     for (int col = 0; col < MAX_COLS; col++){
         entity_createWall(world, (Vector2){(col * TILESIZE), TILESIZE});
-        entity_createWall(world, (Vector2){(col * TILESIZE), SCREENHEIGHT});
+        entity_createWall(world, (Vector2){(col * TILESIZE), MAX_ROWS * TILESIZE});
     }
 }
 void test_applyBuff(World *world, Entity self, Entity target) {

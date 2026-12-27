@@ -92,7 +92,7 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
                 world->transforms[i].size.x,
                 world->transforms[i].size.y},
                 (Vector2){0.0f, TILESIZE},
-                0.0f,
+                world->transforms[i].rotation,
                 WHITE
             );
         }
