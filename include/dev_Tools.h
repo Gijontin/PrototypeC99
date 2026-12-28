@@ -7,5 +7,6 @@
 
 Circle dt_TransformToCircle(World *world, int id);
 void dt_DrawCircle(Circle c, Color color);
+void draw_TextureProLB(const Texture2D *currentTextureAtlas, const World *world, Entity id);
 
 #endif

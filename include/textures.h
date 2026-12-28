@@ -24,6 +24,8 @@ typedef enum ProceduralTextureEnum { //must align with the order I assign functi
 } ProceduralTextureEnum;
 
 extern RenderTexture2D PG_canvas;
+extern const RenderTexture2D *PG_currentTextureAtlas;
+
 extern Texture2D t2d_cheese;
 extern Texture2D t2d_speedBuff;
 extern Texture2D t2d_daBomb;

@@ -239,11 +239,11 @@ void entity_Potion(World *world, Vector2 position) {
     world->masks[potion] =
     COMP_TRANSFORM | COMP_COLLIDER | COMP_TRIGGEREFFECT | COMP_RENDER;
 }
-void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition) {
+void entity_shootProjectile(World *world, Vector2 shooterposition, Vector2 targetposition) {
     Entity projectile = world_CreateEntity(world);
     //TRANSFORM
     world->transforms[projectile] = (transform_Component) {
-        .position = shooterposition,
+        .position = {shooterposition.x + (TILESIZE * 0.25f), shooterposition.y - (TILESIZE * 0.25f)}, //centering formula, should depend on shooter ID's x/y transform.size later on
         .size = {(TILESIZE * 0.5f), (TILESIZE * 0.5f)},
         .rotation = 0.0f, //upwardsfacing renders points to the right 
     };
@@ -299,7 +299,7 @@ void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targ
         .color = GREEN,
         .isVisible = true,
         .type = RND_PGT,
-        .pgt_Enum = PGT_ARROW,
+        .pgt_Enum = PGT_AXE,
         .texture = NULL,
         .zIndex = 0,
     };

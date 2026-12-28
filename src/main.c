@@ -17,6 +17,7 @@ int main(void){
     void debug_displayFPS();
     void debug_displayPlayerPosition(const World *world, Entity player, Vector2 position, int fontsize);
     void debug_displayHighestEntityID(const World *world, Vector2 position, int fontsize);
+    void debug_CollisionBoxes(World *world);
 
 //INIT APP WINDOW (MUST BE FIRST)
     //1280x720, kinda baseline 720p resolution, but can easily scale to 1080, 1440, and 4K by multiplying with 1.5x, 2x, or 3x (respectively)
@@ -83,7 +84,7 @@ int main(void){
 
             //MANUAL SPAWN TESTING
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
+                    entity_shootProjectile(&world, world.transforms[player].position, cursorPosition);
                     //entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
                 }
                 if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
@@ -114,7 +115,7 @@ int main(void){
                     ClearBackground(pp_Current->window_bg);
 
                 //Main Renderer
-                    renderSystem_Draw(&world, pp_Current);
+                    renderSystem_Draw(&PG_canvas.texture, &world, pp_Current);
 
                 //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
                 if (debugIsOn) {
@@ -123,6 +124,7 @@ int main(void){
                     debug_displayFPS();
                     debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
                     debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
+                    debug_CollisionBoxes(&world);
                 }
 
                     world_displayScore(&world);
@@ -239,7 +241,7 @@ void UpdateDrawFrame(void) {
                     ClearBackground(pp_Current->window_bg);
 
                 //Main Renderer
-                    renderSystem_Draw(&world, pp_Current);
+                    renderSystem_Draw(&PG_canvas.texture, &world, pp_Current);
 
                 //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
                 if (debugIsOn) {
@@ -264,4 +266,20 @@ void UpdateDrawFrame(void) {
             default:
                 break;
         }   
+}
+
+void debug_CollisionBoxes(World *world) {
+    for (int i = 0; i < world->entityHighWaterCount; i++) {
+        if ((world->masks[i] & COMP_COLLIDER) != COMP_COLLIDER) {continue;}
+
+        DrawRectangleLinesEx((Rectangle){ 
+                                world->colliders[i].collisionBox.x, 
+                                world->colliders[i].collisionBox.y - world->colliders[i].collisionBox.height, 
+                                world->colliders[i].collisionBox.width, 
+                                world->colliders[i].collisionBox.height 
+                            },
+                            2.0f,
+                            YELLOW);
+
+    }
 }

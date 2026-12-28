@@ -16,3 +16,31 @@ void dt_DrawCircle(Circle c, Color color) {
     DrawCircleV(c.center, c.radiusSize, color);
     DrawCircleLinesV(c.center, c.radiusSize, RAYWHITE);
 }
+
+void draw_TextureProLB(const Texture2D *currentTextureAtlas, const World *world, Entity id) {
+    /*
+        This is just how I have to do the math to get projectiles to render properly without affecting other non-rotational entities like the player
+        Basically OFFSET the "on-screen render position" triangle and then DE-OFFSET it with the Origin Vector (Raylib stupidities just because I want Bottom-Left Anchoring)
+    */
+            DrawTexturePro(
+                //PG_canvas.texture, //texture(atlas)
+                *currentTextureAtlas,
+                (Rectangle){       //tile on atlas used
+                    world->renders[id].pgt_Enum * TILESIZE,
+                    0,
+                    TILESIZE,
+                    -TILESIZE
+                },
+                (Rectangle){      //on-screen render position
+                world->transforms[id].position.x + (world->transforms[id].size.x * 0.5f), //have to do these changes here (raylib quirk if I want LB anchor)
+                world->transforms[id].position.y - (world->transforms[id].size.y * 0.5f),
+                world->transforms[id].size.x,
+                world->transforms[id].size.y},
+                (Vector2){      //origin de-offsets again for projectiles' sake
+                    world->transforms[id].size.x * 0.5f,
+                    world->transforms[id].size.y * 0.5f
+                },
+                world->transforms[id].rotation,
+                WHITE
+            );
+}

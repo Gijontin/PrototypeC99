@@ -3,7 +3,7 @@
 #include "dev_Tools.h"
 #include "textures.h" //temporary include to test run-time generated textures
 
-void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
+void renderSystem_Draw(const Texture2D *currentTextureAtlas, const World *world, const ProgramPalette *pal) {
     
     //GUARD
     if (pal == NULL) {return;}
@@ -78,23 +78,27 @@ void renderSystem_Draw(const World *world, const ProgramPalette *pal) {
         }
         break;
         case RND_PGT: {
-            DrawTexturePro(
-                PG_canvas.texture,
-                (Rectangle){
-                    world->renders[i].pgt_Enum * TILESIZE,
-                    0,
-                    TILESIZE,
-                    -TILESIZE
-                },
-                (Rectangle){
-                world->transforms[i].position.x,
-                world->transforms[i].position.y,
-                world->transforms[i].size.x,
-                world->transforms[i].size.y},
-                (Vector2){0.0f, TILESIZE},
-                world->transforms[i].rotation,
-                WHITE
-            );
+            draw_TextureProLB(currentTextureAtlas , world, i);
+            // DrawTexturePro(
+            //     PG_canvas.texture, //texture(atlas)
+            //     (Rectangle){       //tile on atlas used
+            //         world->renders[i].pgt_Enum * TILESIZE,
+            //         0,
+            //         TILESIZE,
+            //         -TILESIZE
+            //     },
+            //     (Rectangle){      //on-screen render position
+            //     world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f), //have to do these changes here (raylib quirk if I want LB anchor)
+            //     world->transforms[i].position.y - (world->transforms[i].size.y * 0.5f),
+            //     world->transforms[i].size.x,
+            //     world->transforms[i].size.y},
+            //     (Vector2){
+            //         world->transforms[i].size.x * 0.5f, //fucking destination rectangle transform measurement things to de-quirk projectile specific rotation logic render shit...
+            //         world->transforms[i].size.y * 0.5f
+            //     },
+            //     world->transforms[i].rotation,
+            //     WHITE
+            // );
         }
         break;
         default:

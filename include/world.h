@@ -70,8 +70,11 @@ typedef struct {} World; (anonym deklaration)
 - Bästa exemplet hur det används utan #include finnes i headern: triggerEffect_Component.h
 */
 typedef struct World {
-    /* Kolla in "sparse set" i framtiden för infinite component composition över bitmask med bara 32/64 flaggor...*/
+    /* Kolla in "sparse set" konceptet i framtiden för infinite component composition över bitmask med bara 32/64 flaggor...*/
     Vector2 worldGrid[MAX_COLS * MAX_ROWS];
+    TileGrid TheGrid;
+
+//COMPONENTS
     transform_Component transforms[MAX_ENTITIES];
     collider_Component colliders[MAX_ENTITIES];
     movement_Component movements[MAX_ENTITIES];

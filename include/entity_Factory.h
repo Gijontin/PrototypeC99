@@ -20,7 +20,7 @@ void entity_createEnemy(World *world, Vector2 position);
 void entity_createDaBomb(World *world, Vector2 position);
 void entity_createBIGCHEESE(World *world, Vector2 position);
 void entity_createHeart(World *world, Vector2 position);
-void entity_createProjectile(World *world, Vector2 shooterposition, Vector2 targetposition);
+void entity_shootProjectile(World *world, Vector2 shooterposition, Vector2 targetposition);
 void entity_Potion(World *world, Vector2 position);
 void entity_buildWalls(World *world);
 

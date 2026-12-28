@@ -6,6 +6,7 @@ Texture2D t2d_speedBuff;
 Texture2D t2d_daBomb;
 
 RenderTexture2D PG_canvas;
+const RenderTexture2D *PG_currentTextureAtlas;
 
 //prototype declarations:
 void textures_DrawSword(int col, const ProgramPalette *pal);
