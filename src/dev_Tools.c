@@ -23,7 +23,6 @@ void draw_TextureProLB(const Texture2D *currentTextureAtlas, const World *world,
         Basically OFFSET the "on-screen render position" triangle and then DE-OFFSET it with the Origin Vector (Raylib stupidities just because I want Bottom-Left Anchoring)
     */
             DrawTexturePro(
-                //PG_canvas.texture, //texture(atlas)
                 *currentTextureAtlas,
                 (Rectangle){       //tile on atlas used
                     world->renders[id].pgt_Enum * TILESIZE,

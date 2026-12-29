@@ -44,7 +44,8 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
             .color = BLUE,
             .isVisible = true,
             .type = RND_PGT,
-            .pgt_Enum = PGT_MALECHAR,
+            .pgt_Enum = PGT_RACCOON,
+            // .pgt_Enum = PGT_MALECHAR,
             .texture = NULL,
             .zIndex = 0,
             };

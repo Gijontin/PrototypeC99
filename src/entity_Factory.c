@@ -37,7 +37,7 @@ void entity_createWall(World *world, Vector2 position) {
             .color = RED,
             .isVisible = true,
             .type = RND_PGT,
-            .pgt_Enum = PGT_WALL,
+            .pgt_Enum = PGT_HEDGEWALL_H,
             .texture = NULL,
             .zIndex = 0,
             };

@@ -20,6 +20,41 @@ void world_Init(World *world) {
     }
 }
 
+void world_InitGroundFloor(World *world){
+    int maxLoop = MAX_COLS * MAX_ROWS;
+
+    for (int i = 0; i < maxLoop; i++) {
+        world->TheGrid.ground[i] = GetRandomValue(PGT_GRASS_01, PGT_GRASS_03);
+    }
+}
+void world_RenderGroundFloor(const Texture2D *currentTextureAtlas, const World *world) {
+    int maxLoop = MAX_COLS * MAX_ROWS;
+
+    for (int i = 0; i < maxLoop; i++) {
+
+        //Skip empty tile
+        if (world->TheGrid.ground[i] == PGT_NONE) {continue;}
+
+        DrawTexturePro(
+            *currentTextureAtlas,
+            (Rectangle){       //tile on atlas used
+                world->TheGrid.ground[i] * TILESIZE,
+                0,
+                TILESIZE,
+                -TILESIZE
+            },
+            (Rectangle){      //on-screen render position
+                (i % MAX_COLS) * TILESIZE,
+                (i / MAX_COLS) * TILESIZE,
+                TILESIZE,
+                TILESIZE
+            },
+            (Vector2){0.0f, 0.0f},
+            0.0f,
+            WHITE
+        );
+    }
+}
 Entity world_CreateEntity(World *world) {
 
     //Purpose: increments the entityCount to keep track on the amount of entities created and avoid going over MAX_ENTITIES...

@@ -113,6 +113,8 @@ void world_CubeWallFloorSpawner(World *world);
 void world_Debug(const World *world, bool show);
 void world_displayScore(const World *world);
 void world_ClearDeadEntities_Update(World *world);
+void world_InitGroundFloor(World *world);
+void world_RenderGroundFloor(const Texture2D *currentTextureAtlas, const World *world);
 
 //static skapar en tillgänglig kopia för alla som använder headern och inline gör nått skit så att matten används och körs direkt ifrån headern eller nått
 //ska vara effektivare när det är små kalkulationer som görs...

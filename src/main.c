@@ -10,7 +10,7 @@ static World world = {0};
 static bool debugIsOn = false;
 
 //prototype declaration of web-game-loop(while) version
-void UpdateDrawFrame(void);
+void WholeAssProgramLoop(void);
 
 int main(void){
     //debug prototype-calls
@@ -35,6 +35,7 @@ int main(void){
     //demo, world and player starts
     //World world = {0};
     world_Init(&world);
+    world_InitGroundFloor(&world);
     player_Init(&world, &player, world_TileInputToPosition(MAX_COLS * 0.5, MAX_ROWS * 0.5));
     
     //bool debugIsOn = false;
@@ -44,7 +45,7 @@ int main(void){
 
 #if defined(PLATFORM_WEB)
     // 0 = låt webbläsaren styra FPS (med requestAnimationFrame), 1 = simulera en oändlig loop
-    emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
+    emscripten_set_main_loop(WholeAssProgramLoop, 0, 1);
 #else
     SetTargetFPS(60);
     while (!WindowShouldClose()){
@@ -171,103 +172,6 @@ void debug_displayHighestEntityID(const World *world, Vector2 position, int font
 
     DrawText(text, position.x, position.y, fontsize, BLACK);
 }
-
-//WEB-VERSION, whole game loop put into a function, keep this one up to date with the latest game-loop changes in order to funciton properly when web compiling
-void UpdateDrawFrame(void) {
-
-    //UPDATERS INDEPENDANT OF GAME STATE
-        //Cursor Update (omnipotentially exists beyond the state of the game, all hail da cursor!!!)
-        cursor_Update(&cursorPosition);
-        //Pixel Delta Time calc, normalized even further to Pixels Per Second (experimenting)
-            float deltaTime = GetFrameTime() * 60.0f;
-        //Regular Delta Time
-            float dt = GetFrameTime();
-
-        //palette-swap
-            if (IsKeyPressed(KEY_RIGHT)){
-                ui_cycleThemeIndex();
-                textures_RebakeRenderPalette(pp_Current);
-            }    
-
-    //GAME STATE MACHINE
-        switch (Game.current){
-            case STATE_MENU: {
-                //newGameState(&Game, STATE_GAMEPLAY);
-                BeginDrawing();
-                    ClearBackground(pp_Current->window_bg);
-                    ui_UpdateUI(&btn_start, &cursorPosition);
-                    btn_FiveLayering(btn_start, pp_Current);
-                EndDrawing();
-            } 
-            break;
-            case STATE_GAMEPLAY: {
-            //Toggle Debug
-                if (IsKeyPressed(KEY_B)){
-                    debugIsOn = !debugIsOn;
-                }
-                
-            //Updaters (render update system has to be called within BeginDrawing(), further down than the other updaters...)
-
-            //MANUAL SPAWN TESTING
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    //entity_createProjectile(&world, world.transforms[player].position, cursorPosition);
-                    entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
-                }
-                if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-                    entity_Potion(&world, world_SnapPosToTile(cursorPosition));
-                }
-
-
-                //spawntimers
-                entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);
-                entity_FunctionTimer(entity_createDaBomb, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_dabomb, dt);
-                entity_FunctionTimer(entity_Potion, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
-        
-                //system updaters
-                lifeDurationSystem_Update(&world);
-                speedBuffSystem_Update(&world);
-                inputSystem_Update(&world);
-                activation_Updater(&world); //important to put after inputSystem
-                movementSystem_Update(&world, deltaTime);
-                collisionSystem_Update(&world);
-                resolveSystem_Update(&world);
-
-                //ALWAYS LAST IN LINE (AS THE FINAL UPDATER)
-                world_ClearDeadEntities_Update(&world);
-
-
-                BeginDrawing();
-
-                    ClearBackground(pp_Current->window_bg);
-
-                //Main Renderer
-                    renderSystem_Draw(&PG_canvas.texture, &world, pp_Current);
-
-                //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
-                if (debugIsOn) {
-                    cursor_Debug();
-                    world_Debug(&world, debugIsOn);
-                    debug_displayFPS();
-                    debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
-                    debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
-                }
-
-                    world_displayScore(&world);
-                    player_DebugShowHealth(&world, &player);
-
-                EndDrawing();
-            } 
-            break;
-            case STATE_GAMEOVER: {
-
-            } 
-            break;
-
-            default:
-                break;
-        }   
-}
-
 void debug_CollisionBoxes(World *world) {
     for (int i = 0; i < world->entityHighWaterCount; i++) {
         if ((world->masks[i] & COMP_COLLIDER) != COMP_COLLIDER) {continue;}
@@ -283,3 +187,107 @@ void debug_CollisionBoxes(World *world) {
 
     }
 }
+
+
+
+//Copy-paste the while-window-is-NOT-closed loop into this function to easier just compile the WEBASSEMBLY version without having a massive extra identical block
+//(could use this within the regular desktop-app while loop as well but I don't want to...)
+void WholeAssProgramLoop(void) {
+
+//UPDATERS INDEPENDANT OF GAME STATE
+
+    //Cursor Update (omnipotentially exists beyond the state of the game, all hail da cursor!!!)
+    cursor_Update(&cursorPosition);
+
+    //Pixel Delta Time calc, normalized even further to Pixels Per Second (experimenting)
+        float deltaTime = GetFrameTime() * 60.0f;
+
+    //Regular Delta Time
+        float dt = GetFrameTime();
+
+    //palette-swap
+        if (IsKeyPressed(KEY_RIGHT)){
+            ui_cycleThemeIndex();
+            textures_RebakeRenderPalette(pp_Current);
+        }    
+
+//GAME STATE MACHINE
+    switch (Game.current){
+        case STATE_MENU: {
+            //newGameState(&Game, STATE_GAMEPLAY);
+            BeginDrawing();
+                ClearBackground(pp_Current->window_bg);
+                ui_UpdateUI(&btn_start, &cursorPosition);
+                btn_FiveLayering(btn_start, pp_Current);
+            EndDrawing();
+        } 
+        break;
+        case STATE_GAMEPLAY: {
+        //Toggle Debug
+            if (IsKeyPressed(KEY_B)){
+                debugIsOn = !debugIsOn;
+            }
+            
+        //Updaters (render update system has to be called within BeginDrawing(), further down than the other updaters...)
+
+        //MANUAL SPAWN TESTING
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                entity_shootProjectile(&world, world.transforms[player].position, cursorPosition);
+                //entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
+            }
+            if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+                entity_Potion(&world, world_SnapPosToTile(cursorPosition));
+            }
+
+
+            //spawntimers
+            entity_FunctionTimer(entity_createBIGCHEESE, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_cheese, dt);
+            entity_FunctionTimer(entity_createDaBomb, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_dabomb, dt);
+            entity_FunctionTimer(entity_Potion, &world, world_TileInputToPosition(GetRandomValue(1, MAX_COLS), GetRandomValue(1, MAX_ROWS)), &spawnTimer_playerboost, dt);
+    
+            //system updaters
+            lifeDurationSystem_Update(&world);
+            speedBuffSystem_Update(&world);
+            inputSystem_Update(&world);
+            activation_Updater(&world); //important to put after inputSystem
+            movementSystem_Update(&world, deltaTime);
+            collisionSystem_Update(&world);
+            resolveSystem_Update(&world);
+
+            //ALWAYS LAST IN LINE (AS THE FINAL UPDATER)
+            world_ClearDeadEntities_Update(&world);
+
+
+            BeginDrawing();
+
+                ClearBackground(pp_Current->window_bg);
+
+            //Main Renderer
+                renderSystem_Draw(&PG_canvas.texture, &world, pp_Current);
+
+            //Debug or Dev tooling rendering (keep after Main Renderer to act as overlay)
+            if (debugIsOn) {
+                cursor_Debug();
+                world_Debug(&world, debugIsOn);
+                debug_displayFPS();
+                debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
+                debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
+                debug_CollisionBoxes(&world);
+            }
+
+                world_displayScore(&world);
+                player_DebugShowHealth(&world, &player);
+
+            EndDrawing();
+        } 
+        break;
+        case STATE_GAMEOVER: {
+
+        } 
+        break;
+
+        default:
+            break;
+    }
+}
+

@@ -11,6 +11,7 @@
 
 # WEB BUILD folder
 web_build/
+web_build.zip
 
 # Private / Third-party game assets
 assets/
