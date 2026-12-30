@@ -1049,7 +1049,6 @@ void textures_DrawHedgeWall_V(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_P(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1134,7 +1133,6 @@ void textures_DrawHedgeWall_P(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_X(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1261,7 +1259,6 @@ void textures_DrawHedgeWall_X(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_EC_U(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1350,7 +1347,6 @@ void textures_DrawHedgeWall_EC_U(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_EC_S(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1447,7 +1443,6 @@ void textures_DrawHedgeWall_EC_S(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_T_U(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1575,7 +1570,6 @@ void textures_DrawHedgeWall_T_U(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_T_S(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1694,7 +1688,6 @@ void textures_DrawHedgeWall_T_S(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_C_TL(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1798,7 +1791,6 @@ void textures_DrawHedgeWall_C_TL(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_C_TR(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -1901,7 +1893,6 @@ void textures_DrawHedgeWall_C_TR(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_C_BL(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2018,7 +2009,6 @@ void textures_DrawHedgeWall_C_BL(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawHedgeWall_C_BR(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2127,7 +2117,6 @@ void textures_DrawHedgeWall_C_BR(int col, const ProgramPalette *pal) {
         cThorn
     );
 }
-
 void textures_DrawBoulder_01(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2181,7 +2170,6 @@ void textures_DrawBoulder_01(int col, const ProgramPalette *pal) {
         cRockMid
     );
 }
-
 void textures_DrawBoulder_02(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2241,7 +2229,6 @@ void textures_DrawBoulder_02(int col, const ProgramPalette *pal) {
     DrawCircleV((Vector2){ x + 44.0f * s, y + 49.5f * s }, 3.8f * s, cMossMid);
     DrawCircleV((Vector2){ x + 43.0f * s, y + 48.5f * s }, 2.2f * s, cMossHi);
 }
-
 void textures_DrawBoulder_03(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2333,7 +2320,6 @@ void textures_DrawBoulder_03(int col, const ProgramPalette *pal) {
         cGrassHi
     );
 }
-
 void textures_DrawBoulder_04(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2404,7 +2390,6 @@ void textures_DrawBoulder_04(int col, const ProgramPalette *pal) {
         cMossMid
     );
 }
-
 void textures_DrawCherryPie(int col, const ProgramPalette *pal) {
     (void)pal; // Unused in standalone color mode, matching signature
     float x = (float)col, y = 0.0f;
@@ -2515,9 +2500,7 @@ void textures_DrawCherryPie(int col, const ProgramPalette *pal) {
     DrawLineEx((Vector2){ x + 40.0f * s, y + 23.5f * s }, (Vector2){ x + 39.0f * s, y + 19.0f * s }, 1.4f * s, cSteam);
     DrawLineEx((Vector2){ x + 39.0f * s, y + 19.0f * s }, (Vector2){ x + 40.5f * s, y + 15.0f * s }, 1.1f * s, cSteam);
 }
-
-// Shared helper for crisp, tapered grass blades matching your triangle style
-static void DrawGrassBlade(float bx, float by, float w, float h, float lean, float s, Color col) {
+static void DrawGrassBlade(float bx, float by, float w, float h, float lean, float s, Color col) { // Shared helper for "crisp", tapered grass blades matching your triangle style
     DrawTriangle(
         (Vector2){ bx - (w * 0.5f) * s, by },
         (Vector2){ bx + (w * 0.5f) * s, by },
@@ -2525,9 +2508,7 @@ static void DrawGrassBlade(float bx, float by, float w, float h, float lean, flo
         col
     );
 }
-
-// Variation 1: Clean Meadow Grass (Base repeatable turf)
-void textures_DrawGrass_01(int col, const ProgramPalette *pal) {
+void textures_DrawGrass_01(int col, const ProgramPalette *pal) { // Variation 1: Clean Meadow Grass (Base repeatable turf)
     (void)pal;
     float x = (float)col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;
@@ -2564,9 +2545,7 @@ void textures_DrawGrass_01(int col, const ProgramPalette *pal) {
     DrawGrassBlade(x + 33.0f * s, y + 14.0f * s, 2.2f, 5.5f,  1.2f, s, cHighlight);
     DrawGrassBlade(x + 52.0f * s, y + 54.0f * s, 2.2f, 5.5f, -1.0f, s, cHighlight);
 }
-
-// Variation 2: Wildflower & Tall Tuft Grass
-void textures_DrawGrass_02(int col, const ProgramPalette *pal) {
+void textures_DrawGrass_02(int col, const ProgramPalette *pal) { // Variation 2: Wildflower & Tall Tuft Grass
     (void)pal;
     float x = (float)col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;
@@ -2616,9 +2595,7 @@ void textures_DrawGrass_02(int col, const ProgramPalette *pal) {
     DrawCircleV((Vector2){ f3.x + 1.4f * s, f3.y }, 1.3f * s, cPetalWhite);
     DrawCircleV(f3, 1.0f * s, cPetalGold);
 }
-
-// Variation 3: Pebble & Clover Patch Grass
-void textures_DrawGrass_03(int col, const ProgramPalette *pal) {
+void textures_DrawGrass_03(int col, const ProgramPalette *pal) { // Variation 3: Pebble & Clover Patch Grass
     (void)pal;
     float x = (float)col, y = 0.0f;
     float s = (float)TILESIZE / 64.0f;

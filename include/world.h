@@ -13,6 +13,7 @@
 //NPC/AI shid
 #include "AI_Component.h"
 #include "hostile_Component.h"
+#include "patrol_Component.h"
 
 //triggers and activation
 #include "triggerEffect_Component.h"
@@ -52,6 +53,7 @@ typedef enum {
     COMP_ACTIVATION     = 1 << 10,
     COMP_AI             = 1 << 11,
     COMP_HOSTILE        = 1 << 12,
+    COMP_PATROL         = 1 << 13,
 } componentMask;
 
 typedef struct {
@@ -94,6 +96,7 @@ typedef struct World {
 
     AI_Component aicomps[MAX_ENTITIES];
     hostile_Component hostiles[MAX_ENTITIES];
+    patrol_Component patrols[MAX_ENTITIES];
 
     triggerEffect_Component triggers[MAX_ENTITIES];
     activation_Component activates[MAX_ENTITIES];

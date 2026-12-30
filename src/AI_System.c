@@ -22,8 +22,15 @@ void AISystem_Update(World *world) {
                 }
                 
 
+            }
+            break;
+
+            case AI_PATROL: {
+                if ((world->masks[i] & COMP_HOSTILE) == COMP_HOSTILE) {
+                    checkHostileAggroRange(world, i);
                 }
-                break;
+            }
+            break;
 
             case AI_AGGRO: {
 
@@ -41,6 +48,7 @@ void AISystem_Update(World *world) {
     }
 }
 
+//helper functions
 static void checkHostileAggroRange(World *world, int ID) {
 
     world->hostiles[ID].isActive = CheckCollisionCircleRec( //note: hardcoded check for player Entity ID...                
@@ -68,9 +76,11 @@ static void checkHostileTrackingRange(World *world, int ID) {
         )) {
             world->aicomps[ID].target = INVALID_ENTITY;
             world->hostiles[ID].isActive = false;
-            world->aicomps[ID].state = AI_IDLE;
+            world->aicomps[ID].state = world->aicomps[ID].defaultState;
         }
 }
+
+//debug functions
 void debug_AI(World *world) {
 
     Color colour;

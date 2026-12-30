@@ -3,6 +3,7 @@
 
 //Function prototype
 static void movement_AITrackingTargetDirection(World *world, int ID);
+static void movement_AIPatrol(World *world, int ID, float currentSpeed, float dt);
 
 void movementSystem_Update(World *world, float dt) {
     
@@ -18,9 +19,12 @@ void movementSystem_Update(World *world, float dt) {
             snapShotCurrentSpeed *= world->speedbuffs[i].speedMultiplier;
         }
     
-    //DETERMINE DIRECTION FOR AI
+    //AI DIRECTION LOGIC (helper functions)
     if ((world->masks[i] & (COMP_AI | COMP_HOSTILE)) == (COMP_AI | COMP_HOSTILE)) {
         movement_AITrackingTargetDirection(world, i);
+        if ((world->masks[i] & COMP_PATROL) == COMP_PATROL) {
+            movement_AIPatrol(world, i, snapShotCurrentSpeed, dt);
+        }
     }
 
     // X
@@ -103,10 +107,10 @@ void movementSystem_Update(World *world, float dt) {
     }
 }
 
-static void movement_AITrackingTargetDirection(World *world, int ID){
+static void movement_AITrackingTargetDirection(World *world, int ID) {
 
     //GUARD (no target, sets directions to 0 just in case)
-    if (world->aicomps[ID].target == INVALID_ENTITY) {
+    if (world->aicomps[ID].target == INVALID_ENTITY || world->aicomps[ID].state != AI_AGGRO) {
         world->movements[ID].direction = (Vector2){0.0f, 0.0f};
         return;
     }
@@ -122,5 +126,38 @@ static void movement_AITrackingTargetDirection(World *world, int ID){
         world->movements[ID].direction = (Vector2){(dx / length), (dy / length)};
     } else {
         world->movements[ID].direction = (Vector2){0.0f, 0.0f};
+    }
+}
+static void movement_AIPatrol(World *world, int ID, float currentSpeed, float dt) {
+
+    //GUARD
+    if (world->aicomps[ID].state != AI_PATROL) {return;}
+
+    //epsilon AKA "close-enough value", using entity's "speed * dt" better prevents overshooting
+    float eps = (currentSpeed * dt);
+
+    //Get direction based on current patrol destination
+    float dx = world->patrols[ID].currentDestination.x - world->transforms[ID].position.x;
+    float dy = world->patrols[ID].currentDestination.y - world->transforms[ID].position.y;
+    
+    float length = sqrtf((dx * dx) + (dy * dy));
+
+    if (length > eps) { //if NOT close-enough = keep patrolling
+        world->movements[ID].direction = (Vector2){(dx / length), (dy / length)};
+    } else if (length <= eps) { //if CLOSE ENOUGH switch currentDesination (important to keep: '<=' and NOT just '<' )
+        
+        //since close enough: snap both dir and pos to avoid glitches
+        world->movements[ID].direction = (Vector2){0.0f, 0.0f};
+        world->transforms[ID].position = world->patrols[ID].currentDestination;
+
+        float nearEndX = world->patrols[ID].endPosition.x - world->patrols[ID].currentDestination.x;
+        float nearEndY = world->patrols[ID].endPosition.y - world->patrols[ID].currentDestination.y;
+
+        //layman: if near endPatrol switch currentDest to startPatrol, else switch currentDest to endPatrol...
+        if (fabsf(nearEndX) < 0.01f && fabsf(nearEndY) < 0.01f) {
+            world->patrols[ID].currentDestination = world->patrols[ID].startPosition;
+        } else {
+            world->patrols[ID].currentDestination = world->patrols[ID].endPosition;
+        }
     }
 }

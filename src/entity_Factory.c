@@ -44,7 +44,6 @@ void entity_createWall(World *world, Vector2 position) {
         world->masks[wall] = 
             COMP_TRANSFORM | COMP_COLLIDER | COMP_RENDER;
 }
-
 void entity_createEnemy(World *world, Vector2 position) {
     Entity enemy = world_CreateEntity(world);
 
@@ -61,7 +60,7 @@ void entity_createEnemy(World *world, Vector2 position) {
 
         .direction = {0, 0},
         .velocity = {0, 0},
-        .speed = 3.0f,
+        .speed = 2.0f,
         .speedMultiplier = 1.5f,
 
         .isProjectile = false,
@@ -82,10 +81,17 @@ void entity_createEnemy(World *world, Vector2 position) {
 
     //AI-BEHAVIOUR(S) PART
     world->aicomps[enemy] = (AI_Component) {
-        .state = AI_IDLE,
+        .defaultState = AI_PATROL,
+        .state = AI_PATROL,
         .stateTimer = 0.0f,
         .target = INVALID_ENTITY, //using uint32 max value (instead), since player is pre-defined as entity ID = 0...
     };
+    world->patrols[enemy] = (patrol_Component) {
+        .startPosition = position,
+        .endPosition = world_TileInputToPosition(1, 1),
+    };
+    world->patrols[enemy].currentDestination = world->patrols[enemy].endPosition; //note, important to init straight after the comp
+
     world->hostiles[enemy] = (hostile_Component) {
         .isActive = false, //mainly just for debug check (as of now)
         .aggroRange = TILESIZE * 2.5,
@@ -105,7 +111,7 @@ void entity_createEnemy(World *world, Vector2 position) {
 
     //BITMASKS
     world->masks[enemy] =
-    COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_AI | COMP_HOSTILE;
+    COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_AI | COMP_HOSTILE | COMP_PATROL;
 }
 
 void entity_createDaBomb(World *world, Vector2 position) {
