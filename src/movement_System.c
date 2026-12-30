@@ -1,6 +1,9 @@
 #include <math.h>
 #include "movement_System.h"
 
+//Function prototype
+static void movement_AITrackingTargetDirection(World *world, int ID);
+
 void movementSystem_Update(World *world, float dt) {
     
     uint32_t required = COMP_MOVEMENT | COMP_TRANSFORM;
@@ -14,12 +17,14 @@ void movementSystem_Update(World *world, float dt) {
         if ((world->masks[i] & COMP_SPEEDBUFF) == COMP_SPEEDBUFF) {
             snapShotCurrentSpeed *= world->speedbuffs[i].speedMultiplier;
         }
+    
+    //DETERMINE DIRECTION FOR AI
+    if ((world->masks[i] & (COMP_AI | COMP_HOSTILE)) == (COMP_AI | COMP_HOSTILE)) {
+        movement_AITrackingTargetDirection(world, i);
+    }
 
     // X
         world->movements[i].velocity.x = world->movements[i].direction.x * snapShotCurrentSpeed;
-        
-        //first prototype calc.
-        //world->movements[i].velocity.x = world->movements[i].direction.x * (world->movements[i].speed * world->movements[i].speedMultiplier);
     
     // Y
         //(GRAVITY ON) PLATFORMER MODE 
@@ -45,10 +50,9 @@ void movementSystem_Update(World *world, float dt) {
         //(GRAVITY OFF) TOP-DOWN MODE 
         else {
             world->movements[i].velocity.y = world->movements[i].direction.y * snapShotCurrentSpeed;
-            //world->movements[i].velocity.y = world->movements[i].direction.y * (world->movements[i].speed * world->movements[i].speedMultiplier);
         }
 
-    //Update Position
+    //Update Position (special rule-checks for player controls and projectiles ...so far)
         if (world->masks[i] & COMP_PLAYER_INPUT) {
         //TL;DR: if you move out of the right side of the screen you show up again on the left and vise versa etc etc... (Awful to read, ik)
             world->transforms[i].position.x += world->movements[i].velocity.x * dt;
@@ -96,5 +100,27 @@ void movementSystem_Update(World *world, float dt) {
             world->colliders[i].collisionBox.y =  world->transforms[i].position.y;
         }
 
+    }
+}
+
+static void movement_AITrackingTargetDirection(World *world, int ID){
+
+    //GUARD (no target, sets directions to 0 just in case)
+    if (world->aicomps[ID].target == INVALID_ENTITY) {
+        world->movements[ID].direction = (Vector2){0.0f, 0.0f};
+        return;
+    }
+
+    //Get direction based on target position relative to entity's own...
+    float dx = world->transforms[world->aicomps[ID].target].position.x - world->transforms[ID].position.x;
+    float dy = world->transforms[world->aicomps[ID].target].position.y - world->transforms[ID].position.y;
+    
+    float length = sqrtf((dx * dx) + (dy * dy));
+
+    //GUARD (do not divide by zero)
+    if (length > 0.00001f) {
+        world->movements[ID].direction = (Vector2){(dx / length), (dy / length)};
+    } else {
+        world->movements[ID].direction = (Vector2){0.0f, 0.0f};
     }
 }

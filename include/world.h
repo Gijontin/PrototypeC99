@@ -3,15 +3,25 @@
 
 #include <stdint.h>
 #include "config.h"
+
+//general position/movement/health
 #include "transform_Component.h"
-#include "health_Component.h"
-#include "collider_Component.h"
 #include "movement_Component.h"
+#include "collider_Component.h"
+#include "health_Component.h"
+
+//NPC/AI shid
+#include "AI_Component.h"
+#include "hostile_Component.h"
+
+//triggers and activation
 #include "triggerEffect_Component.h"
 #include "lifeDuration_Component.h"
 #include "speedBuff_Component.h"
+#include "activation_Component.h" //this needs be in the latter include order, otherwise it throws a fit
+
+//rendering
 #include "render_Component.h"
-#include "activation_Component.h"
 
 #define MAX_ENTITIES 256
 
@@ -28,18 +38,20 @@ Hur många decimaler varje enum har och Binary-koden i samma ordningsföljd som 
 8, 1000
 */
 typedef enum {
-    COMP_NONE = 0,
-    COMP_DEAD = 1 << 0,
-    COMP_TRANSFORM = 1 << 1,
-    COMP_MOVEMENT = 1 << 2,
-    COMP_RENDER = 1 << 3,
-    COMP_PLAYER_INPUT = 1 << 4,
-    COMP_COLLIDER = 1 << 5,
-    COMP_TRIGGEREFFECT = 1 << 6,
-    COMP_HEALTH = 1 << 7,
-    COMP_LIFEDURATION = 1 << 8,
-    COMP_SPEEDBUFF = 1 << 9,
-    COMP_ACTIVATION = 1 << 10,
+    COMP_NONE           = 0,
+    COMP_DEAD           = 1 << 0,
+    COMP_TRANSFORM      = 1 << 1,
+    COMP_MOVEMENT       = 1 << 2,
+    COMP_RENDER         = 1 << 3,
+    COMP_PLAYER_INPUT   = 1 << 4,
+    COMP_COLLIDER       = 1 << 5,
+    COMP_TRIGGEREFFECT  = 1 << 6,
+    COMP_HEALTH         = 1 << 7,
+    COMP_LIFEDURATION   = 1 << 8,
+    COMP_SPEEDBUFF      = 1 << 9,
+    COMP_ACTIVATION     = 1 << 10,
+    COMP_AI             = 1 << 11,
+    COMP_HOSTILE        = 1 << 12,
 } componentMask;
 
 typedef struct {
@@ -79,10 +91,15 @@ typedef struct World {
     collider_Component colliders[MAX_ENTITIES];
     movement_Component movements[MAX_ENTITIES];
     health_Component healths[MAX_ENTITIES];
+
+    AI_Component aicomps[MAX_ENTITIES];
+    hostile_Component hostiles[MAX_ENTITIES];
+
     triggerEffect_Component triggers[MAX_ENTITIES];
     activation_Component activates[MAX_ENTITIES];
     speedBuff_Component speedbuffs[MAX_ENTITIES];
     lifeDuration_Component lifedurs[MAX_ENTITIES];
+
     render_Component renders[MAX_ENTITIES];
     collisionPair collisionpairs[MAX_ENTITIES * 2]; // "* 2" you know why...
     uint32_t masks[MAX_ENTITIES];

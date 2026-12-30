@@ -86,10 +86,12 @@ int main(void){
             //MANUAL SPAWN TESTING
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                     entity_shootProjectile(&world, world.transforms[player].position, cursorPosition);
+                    
                     //entity_createHeart(&world, world_SnapPosToTile(cursorPosition));
                 }
                 if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-                    entity_Potion(&world, world_SnapPosToTile(cursorPosition));
+                    // entity_Potion(&world, world_SnapPosToTile(cursorPosition));
+                    entity_createEnemy(&world, world_SnapPosToTile(cursorPosition));
                 }
 
 
@@ -102,6 +104,7 @@ int main(void){
                 lifeDurationSystem_Update(&world);
                 speedBuffSystem_Update(&world);
                 inputSystem_Update(&world);
+                AISystem_Update(&world);
                 activation_Updater(&world); //important to put after inputSystem
                 movementSystem_Update(&world, deltaTime);
                 collisionSystem_Update(&world);
@@ -126,6 +129,7 @@ int main(void){
                     debug_displayPlayerPosition(&world, player, (Vector2){5.0f, 20.0f * 2}, 20);
                     debug_displayHighestEntityID(&world, (Vector2){5.0f, 20.0f * 3}, 20);
                     debug_CollisionBoxes(&world);
+                    debug_AI(&world);
                 }
 
                     world_displayScore(&world);

@@ -112,7 +112,7 @@ Button btn_start;
 
 void ui_InitUI(){
     pp_Current = pp_Array[THEME_PARCHMENT];
-    btn_start = ui_createButton((SCREENWIDTH * 0.5f) - TILESIZE, SCREENHEIGHT * 0.5f, TILESIZE * 2, TILESIZE, "Start", setStateToGame);
+    btn_start = ui_createButton((SCREENWIDTH * 0.5f) - TILESIZE, SCREENHEIGHT * 0.5f, SCREENWIDTH * 0.1f, SCREENHEIGHT * 0.1f, "Start", setStateToGame);
 }
 
 void ui_UpdateUI(Button *btn,/*array of all the ui elements to check,*/const Vector2 *cursorpos){

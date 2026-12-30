@@ -15,12 +15,13 @@ void player_Init(World *world, Entity *player, Vector2 spawnPos){
     //MOVEMENT
         world->movements[*player] = (movement_Component) {
             .speed = 4.0f,
-            .speedMultiplier = 1.5f,
+            .speedMultiplier = 1.5f, //conditionally applied...
             .canMove = true,
 
+            //platformer variables
             .gravity = 0.0f, //0.60f felt pretty fine for a platformer
             .jumpForce = 15.0f,
-            .maxFallSpeed = 20.0f, //keep it below half of a tilesize...
+            .maxFallSpeed = 20.0f, //make sure to keep it below half of a tilesize...
             .isGrounded = false,
             };
     //COLLISION (DEPENDS ON TRANSFORM)

@@ -3,7 +3,7 @@
 
 /*
 
-    MAIN INTENT TO JUST BE FOR main.c TO BE ABLE TO RECOGNISE EVERYTHING IT'S FED
+    MAIN INTENT TO JUST BE FOR main.c TO BE ABLE TO RECOGNISE EVERYTHING
 
 */
 
@@ -23,7 +23,9 @@
 #include "player.h"
 
 
-// ECS Components
+// ECS Components (technically probably doesn't need this, mostly just the systems accessing these)
+#include "hostile_Component.h"
+#include "AI_Component.h"
 #include "triggerEffect_Component.h"
 #include "speedBuff_Component.h"
 #include "transform_Component.h"
@@ -38,6 +40,7 @@
 #include "entity_Factory.h"
 
 // System/Modules (kom ihåg att ha dem i rätt ordning av dependancies)
+#include "AI_System.h"
 #include "speedBuff_System.h"
 #include "lifeDuration_System.h"
 #include "input_System.h"
@@ -53,6 +56,6 @@
 // Generella macros eller något
 
 #define PROJECT_VERSION "0.0.1"
-#define TILE64 64
+// #define TILE64 64
 
 #endif

@@ -46,7 +46,66 @@ void entity_createWall(World *world, Vector2 position) {
 }
 
 void entity_createEnemy(World *world, Vector2 position) {
+    Entity enemy = world_CreateEntity(world);
 
+    //TRANSFORM
+    world->transforms[enemy] = (transform_Component) {
+        .position = position,
+        .size = {TILESIZE, TILESIZE},
+        .rotation = 0.0f, //upwardsfacing renders points to the right 
+    };
+
+    //MOVEMENT
+    world->movements[enemy] = (movement_Component) {
+        .canMove = true,
+
+        .direction = {0, 0},
+        .velocity = {0, 0},
+        .speed = 3.0f,
+        .speedMultiplier = 1.5f,
+
+        .isProjectile = false,
+        .angle = {0, 0}, //with the formula for projectiles i movement_System behöver bara .y randomize:as mellan 0.0f till 1.0f för att få fi
+    };
+
+    //COLLISION
+    world->colliders[enemy] = (collider_Component) {
+        .collisionBox = (Rectangle) {
+            world->transforms[enemy].position.x,
+            world->transforms[enemy].position.y,
+            world->transforms[enemy].size.x,
+            world->transforms[enemy].size.y
+        },
+        .isImmovable = true,
+        .isTrigger = false,
+    };
+
+    //AI-BEHAVIOUR(S) PART
+    world->aicomps[enemy] = (AI_Component) {
+        .state = AI_IDLE,
+        .stateTimer = 0.0f,
+        .target = INVALID_ENTITY, //using uint32 max value (instead), since player is pre-defined as entity ID = 0...
+    };
+    world->hostiles[enemy] = (hostile_Component) {
+        .isActive = false, //mainly just for debug check (as of now)
+        .aggroRange = TILESIZE * 2.5,
+        .trackingRange = TILESIZE * 3,
+        .attackRange = 5.0f,
+    };
+
+    //RENDER
+    world->renders[enemy] = (render_Component) {
+        .color = WHITE,
+        .isVisible = true,
+        .type = RND_PGT,
+        .pgt_Enum = PGT_MALECHAR,
+        .texture = NULL,
+        .zIndex = 0,
+    };
+
+    //BITMASKS
+    world->masks[enemy] =
+    COMP_TRANSFORM | COMP_MOVEMENT | COMP_COLLIDER | COMP_RENDER | COMP_AI | COMP_HOSTILE;
 }
 
 void entity_createDaBomb(World *world, Vector2 position) {
