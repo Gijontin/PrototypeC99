@@ -43,3 +43,11 @@ void draw_TextureProLB(const Texture2D *currentTextureAtlas, const World *world,
                 WHITE
             );
 }
+
+Vector2 dt_GetCenterV2(const World *world, int id) {
+
+    //GUARD
+    if ((world->masks[id] & COMP_TRANSFORM) != COMP_TRANSFORM) {return (Vector2){0.0f, 0.0f};}
+
+    return (Vector2){world->transforms[id].position.x + (world->transforms[id].size.x * 0.5f), world->transforms[id].position.y - (world->transforms[id].size.y * 0.5f)};
+}

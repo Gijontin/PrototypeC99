@@ -1,8 +1,12 @@
 #include "AI_System.h"
+#include "dev_Tools.h"
+
+#include <math.h>
 
 //prototype decl.
 static void checkHostileAggroRange(World *world, int ID);
 static void checkHostileTrackingRange(World *world, int ID);
+static void debug_AI_DrawDetectionCone(World *world, int id, Color color);
 
 void AISystem_Update(World *world) {
 
@@ -94,6 +98,7 @@ void debug_AI(World *world) {
         if (world->hostiles[i].isActive) {colour =  RED;}
         else {colour = YELLOW;}
 
+    //aggro range
         DrawCircleLinesV(
             (Vector2){
                 world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f),
@@ -102,6 +107,8 @@ void debug_AI(World *world) {
             world->hostiles[i].aggroRange,
             colour
         );
+
+    //tracking range
         DrawCircleLinesV(
             (Vector2){
                 world->transforms[i].position.x + (world->transforms[i].size.x * 0.5f),
@@ -110,5 +117,26 @@ void debug_AI(World *world) {
             world->hostiles[i].trackingRange,
             colour
         );
+
+        debug_AI_DrawDetectionCone(world, i, colour);
     }
+}
+static void debug_AI_DrawDetectionCone(World *world, int id, Color color) {
+
+    static float degreesPerRadian = 180 / PI;
+
+    //getting the middle of a 90-degree cone viewfield based on which direction(x/y) entity is looking in. Ex: straight right = (Vector2){1, 0} = 45 degrees... in Raylib's rotation variable
+    // but splitting a 90degree cone in the middle of a complete right facing angle would need to have a rotation of around 57 degrees to form this shape -ish: <
+    
+    //So, this gives you the angle for centering a 90 degree cone, when facing right it should correspond to roughly 57 degree angle...
+    float coneCenterAngleDegrees = atan2f(world->movements[id].direction.y, world->movements[id].direction.x) * degreesPerRadian; //remember y THEN x when it's atan2...
+
+    DrawCircleSectorLines(
+        dt_GetCenterV2(world, id),      //Center position (duh)
+        world->hostiles[id].aggroRange, //Cone length
+        coneCenterAngleDegrees - 45.0f, //"your" LEFT field of view limit cuz 45 degrees is half of a 90 degree cone, duh...
+        coneCenterAngleDegrees + 45.0f, //"your" RIGHT field of view limit...
+        0,                              //tunes how fine grained the curve between left and right field, 0 = auto, low value = tomb raider 1 boba...
+        color
+    );
 }
